@@ -147,6 +147,11 @@ export function nodosDealer(grupos, ciudad, departamento, site) {
       url: urlCiudad,
       parentOrganization: { '@id': `${site}/#organization` },
     };
+    // La spec 5.8 pide `image`. Solo donde hay foto real: las sedes 23 y 24
+    // tienen `fotos: []` y un `image` vacio seria marcado invalido.
+    const foto = g.sedes.find((s) => s.fotos?.length)?.fotos[0];
+    if (foto) nodo.image = encodeURI(`${site}${foto}`);
+
     // `sameAs` es una afirmacion de identidad: solo se emite donde Google tiene una
     // ficha que de verdad identifica a Ibiza (eso es lo que marca `nombreGoogle`).
     // La sede 17 de Neiva tiene placeUrl a una direccion pelada y la 18 a "GRUPO
