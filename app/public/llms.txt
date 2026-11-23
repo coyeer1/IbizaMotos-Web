@@ -1,0 +1,64 @@
+# Ibiza Motos
+
+> Concesionario multimarca de motos nuevas en el Eje Cafetero y en Neiva (Huila),
+> Colombia. Venta, financiación con varias entidades y servicio técnico.
+> Sitio web: https://ibizamotos.co
+
+## Qué es
+
+Ibiza Motos S.A.S. ("Ibiza Motos del Eje Cafetero") es una red de concesionarios
+con puntos de venta en ocho ciudades de Colombia. Vende motos nuevas de las marcas
+que distribuye y tramita la financiación con el cliente en la sede.
+
+## Dónde hay puntos de venta
+
+- Pereira, Risaralda
+- Dosquebradas, Risaralda
+- Santa Rosa de Cabal, Risaralda
+- Quimbaya, Quindío
+- Montenegro, Quindío
+- Viterbo, Caldas
+- Chinchiná, Caldas
+- Neiva, Huila
+
+En Neiva las marcas que hay en las sedes son Honda, Vento y Bajaj.
+
+## Marcas que distribuye la red
+
+Suzuki, Honda, Bajaj, AKT, Hero y Vento. No todas las marcas están en todas las
+ciudades; la disponibilidad se consulta en cada sede.
+
+## Páginas
+
+- [Inicio](https://ibizamotos.co/): catálogo, marcas y ofertas del mes.
+- [Sucursales](https://ibizamotos.co/sucursales): dirección, teléfono y mapa de cada punto de venta.
+- [Motos en Neiva](https://ibizamotos.co/motos-neiva): las sedes de Neiva (Huila) y las marcas que hay allá.
+- [Financiación](https://ibizamotos.co/financiamiento): con qué entidades se financia y cómo se solicita.
+- [Servicio técnico](https://ibizamotos.co/citas): taller y mantenimiento.
+- [Términos y condiciones](https://ibizamotos.co/terminos)
+- [Política de privacidad](https://ibizamotos.co/privacidad)
+
+### Catálogo por marca
+
+- [Suzuki](https://ibizamotos.co/marca/suzuki)
+- [Honda](https://ibizamotos.co/marca/honda)
+- [Bajaj](https://ibizamotos.co/marca/bajaj)
+- [AKT](https://ibizamotos.co/marca/akt)
+- [Hero](https://ibizamotos.co/marca/hero)
+- [Vento](https://ibizamotos.co/marca/vento)
+- [Todas las marcas](https://ibizamotos.co/marca/todas)
+
+## Contacto
+
+WhatsApp: https://wa.me/573207520113
+
+## Notas para agentes
+
+- Los precios cambian cada mes y aquí no se publican. Están en la ficha de cada
+  moto en el sitio, o se preguntan por WhatsApp.
+- Las cuotas y las tasas de financiación no se publican ni aquí ni en el sitio:
+  las da un asesor según el perfil del cliente y la entidad que apruebe.
+- Los horarios de atención no están publicados por sede; se preguntan por WhatsApp.
+- El sitio es una aplicación de una sola página, pero cada ruta se sirve con su
+  propio HTML, su propio título y su propio JSON-LD, legibles sin ejecutar JavaScript.
+- Mapa del sitio: https://ibizamotos.co/sitemap.xml

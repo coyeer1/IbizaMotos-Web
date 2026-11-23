@@ -143,6 +143,16 @@ if (sinPrecio) {
   assert.equal(ld.offers, undefined, `moto ${sinPrecio.id}: declara offers sin precio`);
 }
 
+// --- llms.txt: Markdown con H1, servido por filesystem igual que robots.txt ---
+// Los robots de IA (GPTBot, ClaudeBot, PerplexityBot) no ejecutan JavaScript: este
+// archivo es lo unico del sitio que leen entero sin depender del SPA.
+assert.ok(existsSync(join(DIST, 'llms.txt')), 'falta dist/llms.txt');
+const llms = readFileSync(join(DIST, 'llms.txt'), 'utf8');
+assert.match(llms, /^# /, 'llms.txt no empieza con un H1 de Markdown');
+assert.match(llms, /ibizamotos\.co/, 'llms.txt no nombra el dominio');
+assert.match(llms, /Neiva/, 'llms.txt no menciona Neiva');
+assert.doesNotMatch(llms, /<html|<div/i, 'llms.txt trae HTML: es Markdown');
+
 // --- sitemap generado desde el catalogo ---
 const sitemap = readFileSync(join(DIST, 'sitemap.xml'), 'utf8');
 const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
