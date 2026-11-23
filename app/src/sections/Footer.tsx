@@ -206,6 +206,9 @@ export default function Footer() {
                 <Link to="/sucursales" className="inline-flex items-center h-10 px-4 rounded-lg border border-white/15 !text-white/80 text-sm font-semibold hover:border-white/40 transition">
                   Ver sucursales
                 </Link>
+                <Link to="/motos-neiva" className="inline-flex items-center h-10 px-4 rounded-lg border border-white/15 !text-white/80 text-sm font-semibold hover:border-white/40 transition">
+                  Motos en Neiva
+                </Link>
               </div>
             </div>
           </motion.div>

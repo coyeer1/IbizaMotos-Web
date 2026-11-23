@@ -3,7 +3,7 @@
 // No toca disco ni red: funciones puras contra los datos reales de sucursales.ts.
 import assert from 'node:assert/strict';
 import { buildSync } from 'esbuild';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -298,5 +298,23 @@ assert.throws(
   /sin sedes/i,
   'construirPagina deberia negarse a armar una pagina sin sedes',
 );
+
+// ===========================================================================
+// Enlaces internos del SPA hacia las paginas de ciudad
+// ===========================================================================
+// Estos enlaces solo existen despues de que corra el JS (el HTML crudo de
+// /sucursales es el cascaron vacio del SPA), asi que valen menos que la entrada
+// del sitemap. Pero si alguien anade una ciudad a CIUDADES_CON_PAGINA y se olvida
+// del enlace, la pagina nueva queda huerfana dentro del sitio. Esto lo caza.
+const ARCHIVOS_CON_ENLACE = ['src/sections/Footer.tsx', 'src/pages/SucursalesPage.tsx'];
+for (const archivo of ARCHIVOS_CON_ENLACE) {
+  const fuente = readFileSync(archivo, 'utf8');
+  for (const ciudad of d.CIUDADES_CON_PAGINA) {
+    assert.ok(
+      fuente.includes(d.rutaCiudad(ciudad)),
+      archivo + ' no enlaza ' + d.rutaCiudad(ciudad) + ': la pagina queda huerfana',
+    );
+  }
+}
 
 console.log('check-paginas-ciudad: OK');
