@@ -7,6 +7,10 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+import {
+  CIUDADES_CON_PAGINA, rutaCiudad, sedesAbiertasDe,
+} from './paginas-ciudad/datos.mjs';
+
 const DIST = 'dist';
 const PUBLIC = 'public';
 
@@ -24,6 +28,8 @@ function cargarTS(entrada, nombre) {
 const seo = await cargarTS('src/lib/seoTexts.ts', 'seoTexts');
 const datos = await cargarTS('src/data/motorcycles.ts', 'motorcycles');
 const blog = await cargarTS('src/data/blogPosts.ts', 'blogPosts');
+// Solo para el sitemap: hay que saber que ciudades tienen sedes abiertas.
+const { SUCURSALES } = await cargarTS('src/data/sucursales.ts', 'sucursales');
 
 const { SITE, FALLBACK_IMAGE } = seo;
 
@@ -125,11 +131,18 @@ function escribir(ruta, html) {
 
 // --- Rutas fijas: titulo y descripcion propios de cada una ---
 // /privacidad y /eliminacion-datos NO van aqui: son HTML estatico propio
-// (public/privacidad.html, public/eliminacion-datos.html) que vercel.json
-// reescribe antes de tocar el filesystem. Si se generara un dist/<ruta>/index.html
-// para ellas, Vercel serviria ese cascaron vacio de la SPA en vez del HTML real
-// que Meta necesita poder leer sin JS. Igual deben quedar en el sitemap: ver
-// RUTAS_SOLO_SITEMAP mas abajo.
+// (public/privacidad.html, public/eliminacion-datos.html) al que vercel.json
+// reescribe.
+//
+// OJO con el motivo, porque esto estuvo mal escrito aqui hasta el 2026-11-23:
+// en Vercel **el filesystem gana al rewrite**, no al contrario (comprobado en
+// vivo: /sucursales devuelve su propio HTML de 7.479 B, no el index). Y es
+// justo por eso que no se pueden generar: si existiera dist/privacidad/index.html,
+// Vercel lo serviria desde el filesystem, el rewrite a privacidad.html nunca
+// correria, y Meta se quedaria sin el HTML real que necesita leer sin JS.
+// No hay nada que "arreglar" en vercel.json: esa misma regla es la que hace que
+// dist/motos-neiva/index.html se sirva tal cual.
+// Igual deben quedar en el sitemap: ver RUTAS_SOLO_SITEMAP mas abajo.
 // Los textos NO viven aqui: salen de src/lib/seoTexts.ts (RUTAS_FIJAS), que es la
 // misma fuente que lee useSEO dentro del SPA. Antes habia una copia literal en cada
 // lado y no coincidian: el HTML crudo iba sin ciudad y sin tildes, asi que la unica
@@ -218,10 +231,18 @@ if (sinRaster.length) {
 // --- sitemap.xml desde el mismo catalogo que genero las paginas ---
 // RUTAS_SOLO_SITEMAP se agrega aparte: no pasaron por el loop de FIJAS (no se
 // generan como pagina), pero igual deben quedar indexadas.
+// Paginas de ciudad: las escribe generar-paginas-ciudad.mjs despues de este
+// script, pero el sitemap se arma aqui. Se aplica el MISMO filtro que el
+// generador (sedes abiertas) para no listar una URL que no se va a escribir.
+const rutasCiudad = CIUDADES_CON_PAGINA
+  .filter((ciudad) => sedesAbiertasDe(SUCURSALES, ciudad).length > 0)
+  .map((ciudad) => ({ ruta: rutaCiudad(ciudad), prioridad: '0.9' }));
+
 const hoy = new Date().toISOString().slice(0, 10);
 const entradas = [
   { ruta: '/', prioridad: '1.0' },
   ...rutasSitemap,
+  ...rutasCiudad,
   ...RUTAS_SOLO_SITEMAP.map((ruta) => ({ ruta, prioridad: '0.7' })),
 ];
 const xml =

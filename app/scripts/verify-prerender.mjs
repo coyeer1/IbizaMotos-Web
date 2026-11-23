@@ -72,7 +72,10 @@ assert.notEqual(titulo(leer('sucursales')), titulo(home), 'sucursales repite el 
 
 // --- /privacidad y /eliminacion-datos son HTML estatico, NO paginas generadas ---
 // Si alguien las vuelve a meter en FIJAS, Vercel serviria el cascaron vacio de
-// la SPA en vez del HTML real (vercel.json las reescribe a *.html en public/).
+// la SPA en vez del HTML real. El motivo es que en Vercel **el filesystem gana
+// al rewrite**: con dist/privacidad/index.html presente, el rewrite de
+// vercel.json a public/privacidad.html no llega a correr. Es la misma regla que
+// hace servible dist/motos-neiva/index.html, asi que no se toca vercel.json.
 assert.ok(
   !existsSync(join(DIST, 'privacidad', 'index.html')),
   'dist/privacidad/index.html existe: pisaria el HTML estatico de privacidad.html',
@@ -169,5 +172,53 @@ assert.ok(locs.includes('https://ibizamotos.co/privacidad'), 'falta /privacidad 
 assert.ok(locs.includes('https://ibizamotos.co/eliminacion-datos'), 'falta /eliminacion-datos en el sitemap');
 assert.equal(new Set(locs).size, locs.length, 'el sitemap tiene URLs repetidas');
 assert.ok(!locs.some((u) => u.includes('/admin')), 'el sitemap expone /admin');
+
+// --- Pagina de ciudad: /motos-neiva ---
+assert.ok(existsSync(join(DIST, 'motos-neiva', 'index.html')), 'falta dist/motos-neiva');
+const neivaHtml = leer('motos-neiva');
+assert.notEqual(titulo(neivaHtml), titulo(home), 'motos-neiva repite el titulo del home');
+assert.match(titulo(neivaHtml), /Neiva/);
+assert.doesNotMatch(neivaHtml, /id="root"/, 'motos-neiva trae el cascaron del SPA');
+assert.doesNotMatch(
+  neivaHtml, /<script(?![^>]*application\/ld\+json)/i,
+  'motos-neiva carga JavaScript',
+);
+
+// Review Focus 5: el presupuesto se hace cumplir, no se sugiere.
+const kbNeiva = Buffer.byteLength(neivaHtml, 'utf8') / 1024;
+assert.ok(kbNeiva <= 40, 'motos-neiva pesa ' + kbNeiva.toFixed(1) + ' KB y el presupuesto son 40 KB');
+
+// El JSON-LD de la ciudad viaja en el HTML crudo, sin ejecutar JS. Y NUNCA el
+// dealer de Pereira: el prerender lo clona en las demas paginas y aqui seria
+// una senal contradictoria.
+const ldNeiva = bloquesLd(neivaHtml)
+  .flatMap((b) => (Array.isArray(b['@graph']) ? b['@graph'] : [b]));
+assert.equal(
+  ldNeiva.filter((n) => n['@type'] === 'MotorcycleDealer').length, 6,
+  'motos-neiva no trae los 6 MotorcycleDealer',
+);
+assert.ok(ldNeiva.some((n) => n['@type'] === 'FAQPage'), 'motos-neiva no trae FAQPage');
+assert.doesNotMatch(neivaHtml, /#dealer-main/, 'motos-neiva copia el dealer de Pereira');
+
+// Las 6 direcciones reales estan en el HTML crudo.
+const salidaSedes = join(mkdtempSync(join(tmpdir(), 'verify-sedes-')), 'sucursales.mjs');
+buildSync({
+  entryPoints: ['src/data/sucursales.ts'],
+  bundle: true, format: 'esm', platform: 'node', outfile: salidaSedes, logLevel: 'silent',
+});
+const { SUCURSALES } = await import(pathToFileURL(salidaSedes).href);
+const sedesNeiva = SUCURSALES.filter((x) => x.ciudad === 'Neiva' && x.estado !== 'cerrado-temporal');
+assert.equal(sedesNeiva.length, 6, 'Neiva ya no tiene 6 sedes abiertas');
+for (const sede of sedesNeiva) {
+  assert.ok(neivaHtml.includes(sede.direccion), 'falta la direccion de la sede ' + sede.id);
+}
+
+// Esta en el sitemap (la unicidad ya la comprueba la asercion de arriba).
+assert.ok(locs.includes('https://ibizamotos.co/motos-neiva'), 'falta /motos-neiva en el sitemap');
+
+// Y no se piso ninguna pagina que ya existia.
+assert.ok(existsSync(join(DIST, 'moto', '10', 'index.html')), 'se perdio dist/moto/10');
+assert.ok(existsSync(join(DIST, 'sucursales', 'index.html')), 'se perdio dist/sucursales');
+assert.doesNotMatch(leer('sucursales'), /Motos nuevas en Neiva/, 'la pagina de ciudad piso /sucursales');
 
 console.log('verify-prerender: OK');

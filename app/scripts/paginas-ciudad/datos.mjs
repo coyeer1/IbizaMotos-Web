@@ -20,6 +20,13 @@ export function slug(texto) {
     .replace(/^-+|-+$/g, '');
 }
 
+/**
+ * La URL de la pagina de una ciudad. Una sola definicion: la usan la plantilla,
+ * el generador y el sitemap de prerender-meta.mjs. Si se cambia la forma de la
+ * ruta, se cambia aqui y los tres siguen de acuerdo.
+ */
+export const rutaCiudad = (ciudad) => `/motos-${slug(ciudad)}`;
+
 /** Sedes de una ciudad que de verdad estan abiertas. */
 export function sedesAbiertasDe(sucursales, ciudad) {
   return sucursales.filter((s) => s.ciudad === ciudad && s.estado !== 'cerrado-temporal');

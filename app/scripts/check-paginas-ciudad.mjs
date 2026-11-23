@@ -136,6 +136,10 @@ assert.equal(d.slug('Santa Rosa de Cabal'), 'santa-rosa-de-cabal');
 assert.equal(d.slug('Chinchiná'), 'chinchina');
 assert.equal(d.slug('Neiva'), 'neiva');
 
+// La forma de la URL vive en un solo sitio (plantilla, generador y sitemap).
+assert.equal(d.rutaCiudad('Neiva'), '/motos-neiva');
+assert.equal(d.rutaCiudad('Santa Rosa de Cabal'), '/motos-santa-rosa-de-cabal');
+
 // --- Las ciudades con pagina propia ---
 // Solo Neiva en la fase 1: /motos-pereira competiria con el home, que es la
 // pagina que hoy rankea para "motos pereira" (spec 5.1).

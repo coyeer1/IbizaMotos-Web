@@ -5,7 +5,9 @@
 // Nada de Tailwind: `content` en tailwind.config.js solo cubre index.html y src/**,
 // asi que sus clases se purgarian. Nada del CSS de la app (145.051 B) tampoco: aqui
 // va un CSS critico propio, embebido en el <head>.
-import { agruparPorDireccion, nombreDealer, nodosDealer, urlMaps, slug } from './datos.mjs';
+import {
+  agruparPorDireccion, nombreDealer, nodosDealer, rutaCiudad, slug, urlMaps,
+} from './datos.mjs';
 
 // ---------------------------------------------------------------------------
 // Escapado
@@ -151,7 +153,7 @@ export function construirPagina({ ciudad, departamento, sedes, marcas, motos, si
     throw new Error(`construirPagina: ${ciudad} sin sedes abiertas, no hay pagina que armar`);
   }
 
-  const ruta = `/motos-${slug(ciudad)}`;
+  const ruta = rutaCiudad(ciudad);
   const url = `${site}${ruta}`;
   const grupos = agruparPorDireccion(sedes);
 
