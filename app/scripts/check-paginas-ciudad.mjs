@@ -387,6 +387,15 @@ for (const par of PARES) {
     `${par.que}: ni ${par.texto} ni ${par.fondo} aparecen en el CSS`,
   );
 }
+// WCAG 1.4.1: un enlace dentro de un parrafo no puede distinguirse SOLO por el color.
+// El naranja de los enlaces contra el blanco del texto vecino da 2,51:1 y el minimo es
+// 3:1, asi que tiene que llevar subrayado. Lighthouse lo reporta como link-in-text-block.
+assert.ok(contraste('#F58634', '#ffffff') < 3, 'si el naranja ya pasa 3:1, esta prueba sobra');
+assert.ok(
+  p.CSS.includes('p a:not(.btn){text-decoration:underline'),
+  'los enlaces dentro de un parrafo tienen que ir subrayados: solo el color no basta',
+);
+
 // Y el naranja claro decorativo no puede volver a quedar debajo de texto blanco.
 assert.doesNotMatch(p.CSS, /#F58634\s*\)/i, 'el degradado del boton termina en el naranja claro');
 

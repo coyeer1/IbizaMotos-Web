@@ -71,6 +71,7 @@ body{background:var(--negro);color:var(--texto);font-family:'DM Sans',system-ui,
 font-size:17px;overflow-wrap:break-word}
 a{color:var(--llama);text-decoration:none}
 a:hover{text-decoration:underline}
+p a:not(.btn){text-decoration:underline;text-underline-offset:2px}
 img{max-width:100%;display:block}
 .env{width:100%;max-width:1080px;margin:0 auto;padding:0 16px}
 header{border-bottom:1px solid var(--borde);background:#060606;position:sticky;top:0;z-index:2}
