@@ -82,6 +82,40 @@ assert.ok(
   'dist/eliminacion-datos/index.html existe: pisaria el HTML estatico de eliminacion-datos.html',
 );
 
+// --- El HTML crudo trae EXACTAMENTE el texto de seoTexts, no una copia mocha ---
+// El arreglo estructural (una sola fuente) ya hace imposible la divergencia; esto
+// la detecta si alguien vuelve a escribir un literal en prerender-meta.mjs.
+const salidaSeo = join(mkdtempSync(join(tmpdir(), 'verify-seo-')), 'seoTexts.mjs');
+buildSync({
+  entryPoints: ['src/lib/seoTexts.ts'],
+  bundle: true, format: 'esm', platform: 'node', outfile: salidaSeo, logLevel: 'silent',
+});
+const { RUTAS_FIJAS, HOME_SEO } = await import(pathToFileURL(salidaSeo).href);
+
+for (const [ruta, texto] of Object.entries(RUTAS_FIJAS)) {
+  const dir = ruta.replace(/^\//, '');
+  if (!existsSync(join(DIST, dir, 'index.html'))) continue;
+  assert.equal(
+    titulo(leer(dir)), texto.title,
+    `${ruta}: el titulo del HTML crudo no es el de seoTexts (volvieron a separarse)`,
+  );
+}
+
+// El home NO pasa por el prerender: su <title> y su meta description estan escritos
+// a mano en index.html, y son lo que Google indexa de la pagina que hoy rankea para
+// "motos pereira". HOME_SEO tiene que seguir siendo identico, o useSEO escribiria
+// encima algo distinto. Si cierra una sucursal, esto se pone rojo y avisa en vez de
+// dejar publicado un numero vencido.
+assert.equal(
+  titulo(home), HOME_SEO.title,
+  'index.html y HOME_SEO se separaron: actualiza el <title> de index.html',
+);
+const descHome = (home.match(/<meta name="description" content="([^"]*)"/) || [])[1];
+assert.equal(
+  descHome, HOME_SEO.description,
+  'index.html y HOME_SEO se separaron: actualiza la meta description de index.html',
+);
+
 // --- JSON-LD Product ---
 const bloquesLd = (html) =>
   [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]

@@ -24,11 +24,8 @@ function cargarTS(entrada, nombre) {
 const seo = await cargarTS('src/lib/seoTexts.ts', 'seoTexts');
 const datos = await cargarTS('src/data/motorcycles.ts', 'motorcycles');
 const blog = await cargarTS('src/data/blogPosts.ts', 'blogPosts');
-const sedes = await cargarTS('src/data/sucursales.ts', 'sucursales');
 
 const { SITE, FALLBACK_IMAGE } = seo;
-// El numero publico de puntos sale de los datos, no escrito a mano (ver sucursales.ts).
-const { SUCURSALES_ABIERTAS } = sedes;
 
 const escaparAttr = (s) =>
   String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -133,14 +130,12 @@ function escribir(ruta, html) {
 // para ellas, Vercel serviria ese cascaron vacio de la SPA en vez del HTML real
 // que Meta necesita poder leer sin JS. Igual deben quedar en el sitemap: ver
 // RUTAS_SOLO_SITEMAP mas abajo.
-const FIJAS = [
-  ['/sucursales',        `Nuestras ${SUCURSALES_ABIERTAS} sucursales | Ibiza Motos Eje Cafetero`,      'Encuentra tu sede mas cercana: Pereira, Dosquebradas, Santa Rosa de Cabal, Quimbaya, Montenegro, Viterbo, Chinchina y Neiva. Direccion, telefono y horario de cada una.'],
-  ['/financiamiento',    'Financia tu moto | 8 entidades | Ibiza Motos',           'Simula la cuota de tu moto con Progreser, Banco de Bogota, SUFI, Brilla, Addi, Venfi, Sistecredito o Crediorbe. Aprobacion rapida en Pereira y el Eje Cafetero.'],
-  ['/citas',             'Servicio tecnico de motos | Ibiza Motos',                'Conoce nuestro servicio tecnico especializado para Suzuki, Honda, Bajaj, AKT, Hero y Vento en el Eje Cafetero.'],
-  ['/opinion',           'Califica a tu asesor | Ibiza Motos',                     `Cuentanos como te atendieron. Tu opinion nos ayuda a mejorar el servicio en las ${SUCURSALES_ABIERTAS} sucursales.`],
-  ['/terminos',          'Terminos y condiciones | Ibiza Motos',                   'Condiciones de uso del sitio web de Ibiza Motos S.A.S.'],
-  ['/marca/todas',       'Todas las marcas de motos | Ibiza Motos',                `Suzuki, Honda, Bajaj, AKT, Hero y Vento en un solo concesionario, con ${SUCURSALES_ABIERTAS} sucursales en el Eje Cafetero y Neiva.`],
-];
+// Los textos NO viven aqui: salen de src/lib/seoTexts.ts (RUTAS_FIJAS), que es la
+// misma fuente que lee useSEO dentro del SPA. Antes habia una copia literal en cada
+// lado y no coincidian: el HTML crudo iba sin ciudad y sin tildes, asi que la unica
+// mencion de Neiva en un titulo existia solo despues de ejecutar JavaScript.
+// Aqui solo quedan las rutas y su prioridad en el sitemap.
+const FIJAS = ['/sucursales', '/financiamiento', '/citas', '/opinion', '/terminos', '/marca/todas'];
 
 // Rutas que existen como HTML estatico servido por rewrite (ver vercel.json)
 // y por eso no se generan como pagina, pero que igual deben aparecer en el
@@ -199,7 +194,13 @@ for (const p of blog.posts) {
 }
 
 // Fijas
-for (const [ruta, title, description] of FIJAS) {
+for (const ruta of FIJAS) {
+  const texto = seo.RUTAS_FIJAS[ruta];
+  // Sin esto, una ruta renombrada escribiria <title>undefined</title> en silencio.
+  if (!texto) {
+    throw new Error(`prerender: falta RUTAS_FIJAS['${ruta}'] en src/lib/seoTexts.ts`);
+  }
+  const { title, description } = texto;
   const [image] = imagenParaCompartir(FALLBACK_IMAGE);
   escribir(ruta, aplicar(base, {
     title, description, url: urlAbsoluta(ruta), image, type: 'website',

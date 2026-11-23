@@ -5,6 +5,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { MapPin, Phone, Mail, X, ChevronLeft, ChevronRight, Store, Navigation, Map, Search } from 'lucide-react';
 import { useSEO } from '@/hooks/useSEO';
+import { RUTAS_FIJAS } from '@/lib/seoTexts';
 
 import { SUCURSALES, SUCURSALES_ABIERTAS, type Sucursal } from '@/data/sucursales';
 
@@ -362,11 +363,7 @@ export default function SucursalesPage() {
   const [ciudadActiva, setCiudadActiva] = useState<string>('Todas');
   const [searchQuery, setSearchQuery] = useState('');
 
-  useSEO({
-    title: `Nuestras ${SUCURSALES_ABIERTAS} Sucursales en Pereira, Eje Cafetero y Neiva | Ibiza Motos`,
-    description: `Encuentra tu sucursal Ibiza Motos más cercana: ${SUCURSALES_ABIERTAS} puntos en Pereira, Dosquebradas, Santa Rosa de Cabal, Quimbaya, Montenegro, Viterbo, Chinchiná y Neiva. Direcciones, teléfonos y mapa.`,
-    path: '/sucursales',
-  });
+  useSEO({ ...RUTAS_FIJAS['/sucursales'], path: '/sucursales' });
 
   const ciudadesFiltro = ['Todas', ...CIUDADES];
 

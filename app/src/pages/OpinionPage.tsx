@@ -5,6 +5,7 @@ import { Star, Send, Loader2, CheckCircle2, MapPin, User, MessageSquare } from '
 import { SUCURSALES } from '@/data/sucursales';
 import { submitReview } from '@/lib/reviews';
 import { useSEO } from '@/hooks/useSEO';
+import { RUTAS_FIJAS } from '@/lib/seoTexts';
 
 const RATING_LABELS = ['', 'Muy malo', 'Malo', 'Regular', 'Bueno', 'Excelente'];
 
@@ -15,11 +16,7 @@ export default function OpinionPage() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
 
-  useSEO({
-    title: 'Tu opinión | Ibiza Motos',
-    description: 'Cuéntanos cómo te atendió nuestro equipo. Tu opinión nos ayuda a mejorar.',
-    path: '/opinion',
-  });
+  useSEO({ ...RUTAS_FIJAS['/opinion'], path: '/opinion' });
 
   const sParam = params.get('s');
   const [selectedId, setSelectedId] = useState<number | null>(() => {

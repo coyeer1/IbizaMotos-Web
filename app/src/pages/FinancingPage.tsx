@@ -9,6 +9,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { getWhatsAppUrl } from '@/lib/config';
 import { useSEO } from '@/hooks/useSEO';
+import { RUTAS_FIJAS } from '@/lib/seoTexts';
 
 // Tabla local de financieras (datos + interfaz) eliminada por estar sin uso.
 // La fuente real de tasas y plazos vive en el componente <FinancingCalculator>.
@@ -53,11 +54,7 @@ export default function FinancingPage() {
   const [searchParams] = useSearchParams();
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
-  useSEO({
-    title: 'Financiación de Motos en Pereira — Crédito en 24h | Ibiza Motos',
-    description: 'Financia tu moto nueva en Pereira y el Eje Cafetero con Progreser, Banco de Bogotá, SUFI y más. Aprobación en 24 horas. Te asesoramos sin compromiso.',
-    path: '/financiamiento',
-  });
+  useSEO({ ...RUTAS_FIJAS['/financiamiento'], path: '/financiamiento' });
 
   // Precio e info de moto preseleccionada (venimos desde /moto/:id)
   const precioParam = searchParams.get('precio');

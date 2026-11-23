@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, FileText } from 'lucide-react';
 import Reveal from '@/components/Reveal';
 import { useSEO } from '@/hooks/useSEO';
+import { RUTAS_FIJAS } from '@/lib/seoTexts';
 
 const LAST_UPDATE  = '26 de mayo de 2026';
 const RESPONSIBLE  = 'Ibiza Motos S.A.S.';
@@ -12,11 +13,7 @@ const EMAIL        = 'ibizamotossas@gmail.com';
 const PHONE        = '+57 305 288 4546';
 
 export default function TermsPage() {
-  useSEO({
-    title: 'Términos y Condiciones | Ibiza Motos',
-    description: 'Términos y condiciones de uso del sitio web y servicios de Ibiza Motos S.A.S.',
-    path: '/terminos',
-  });
+  useSEO({ ...RUTAS_FIJAS['/terminos'], path: '/terminos' });
   useEffect(() => { window.scrollTo(0, 0); }, []);
 
   return (

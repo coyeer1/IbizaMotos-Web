@@ -10,6 +10,7 @@ import { supabase } from '@/lib/supabase';
 import { buildGoogleCalendarUrl, notifyAppsScript, type CalendarEventParams } from '@/lib/googleCalendar';
 import { branches } from '@/data/motorcycles';
 import { useSEO } from '@/hooks/useSEO';
+import { RUTAS_FIJAS } from '@/lib/seoTexts';
 import { BUSINESS, getServiceWhatsApp, getWhatsAppUrl, WORKSHOP_BOOKING_ENABLED } from '@/lib/config';
 import { trackContact } from '@/lib/analytics';
 
@@ -203,11 +204,7 @@ export default function AppointmentPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
-  useSEO({
-    title: 'Agenda tu Cita de Taller en Pereira | Ibiza Motos',
-    description: 'Agenda en línea el mantenimiento de tu moto en Ibiza Motos: revisión, frenos, motor y más. Taller especializado en Pereira y el Eje Cafetero. Reserva en 1 minuto.',
-    path: '/citas',
-  });
+  useSEO({ ...RUTAS_FIJAS['/citas'], path: '/citas' });
 
   const [step, setStep]                       = useState(1);
   const [selectedService, setSelectedService] = useState<string>(searchParams.get('servicio') || '');
