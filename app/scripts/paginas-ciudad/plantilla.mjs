@@ -6,7 +6,7 @@
 // asi que sus clases se purgarian. Nada del CSS de la app (145.051 B) tampoco: aqui
 // va un CSS critico propio, embebido en el <head>.
 import {
-  agruparPorDireccion, nombreDealer, nodosDealer, rutaCiudad, slug, urlMaps,
+  agruparPorDireccion, nombreDealer, nodosDealer, regionISO, rutaCiudad, slug, urlMaps,
 } from './datos.mjs';
 
 // ---------------------------------------------------------------------------
@@ -44,6 +44,13 @@ const FINANCIERAS = [
   'ADDI', 'Venfi', 'Sistecredito', 'Galgo (CrediOrbe)',
 ];
 
+/** "3052884548" -> "305 288 4548": legible, y el mismo numero que el enlace. */
+export function formatoTelefono(telefono) {
+  const d = String(telefono ?? '').replace(/\D/g, '');
+  if (d.length !== 10) return String(telefono ?? '');
+  return `${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}`;
+}
+
 /** Mensaje preformateado del CTA, con marca de origen para el CRM. */
 function urlWhatsApp(numero, mensaje) {
   return `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`;
@@ -53,9 +60,10 @@ function urlWhatsApp(numero, mensaje) {
 // CSS critico
 // ---------------------------------------------------------------------------
 
-const CSS = `
+/** Se exporta para que las pruebas puedan medirle el contraste. */
+export const CSS = `
 :root{--marca:#CC4A12;--llama:#F58634;--oro:#f9c846;--negro:#000;--carta:#0e0e0e;
---borde:#242424;--texto:#fff;--suave:#b4b4b4}
+--borde:#242424;--texto:#fff;--suave:#b4b4b4;--apagado:#8a8a8a}
 *{box-sizing:border-box;margin:0}
 html{-webkit-text-size-adjust:100%}
 body{background:var(--negro);color:var(--texto);font-family:'DM Sans',system-ui,
@@ -93,14 +101,16 @@ display:flex;flex-direction:column}
 .sede img{width:100%;height:170px;object-fit:cover}
 .sinfoto{height:170px;display:flex;align-items:center;justify-content:center;
 font-family:'Bebas Neue',Impact,sans-serif;font-size:30px;letter-spacing:2px;
-color:#5a5a5a;background:#141414;border-bottom:1px solid var(--borde)}
+color:var(--apagado);background:#141414;border-bottom:1px solid var(--borde)}
 .sede .cuerpo{padding:15px 16px 17px;display:flex;flex-direction:column;gap:3px;flex:1}
 .sede .marca{color:var(--oro);font-size:12px;letter-spacing:1.4px;text-transform:uppercase}
 .sede .dir{color:var(--texto)}
 .sede .dato{color:var(--suave);font-size:15px}
+.sede .tel{color:var(--texto);font-weight:600}
+.barra .tel{color:var(--texto);font-weight:600;white-space:nowrap}
 .sede .acciones{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
 .btn{display:inline-block;border-radius:9px;padding:9px 15px;font-weight:700;font-size:15px}
-.btn-wa{background:linear-gradient(135deg,var(--marca),var(--llama));color:#fff}
+.btn-wa{background:linear-gradient(135deg,#B5400F,var(--marca));color:#fff}
 .btn-wa:hover{text-decoration:none;filter:brightness(1.08)}
 .btn-borde{border:1px solid var(--borde);color:var(--texto)}
 .btn-borde:hover{border-color:var(--llama);text-decoration:none}
@@ -184,6 +194,11 @@ export function construirPagina({ ciudad, departamento, sedes, marcas, motos, si
   // Centro aproximado de la ciudad segun nuestras propias sedes.
   const latCentro = sedes.reduce((a, s) => a + s.lat, 0) / sedes.length;
   const lngCentro = sedes.reduce((a, s) => a + s.lng, 0) / sedes.length;
+
+  // El telefono que va en el header: el de la primera sede de la ciudad. Es el mismo
+  // dato que ya viaja en el enlace de WhatsApp de esa tarjeta, solo que visible.
+  const telefonoPrincipal = String(sedes[0].telefono).replace(/\D/g, '');
+  const telefonoLegible = formatoTelefono(telefonoPrincipal);
 
   const waPrincipal = urlWhatsApp(
     waCrm,
@@ -279,6 +294,7 @@ export function construirPagina({ ciudad, departamento, sedes, marcas, motos, si
           <h3 class="dir">${escaparHtml(g.direccion)}</h3>
           <span class="dato">${escaparHtml(ciudad)}, ${escaparHtml(departamento)}</span>
           <span class="dato">Te atiende ${escaparHtml(listar(asesores))}</span>
+          <span class="dato tel">${escaparHtml(formatoTelefono(telefono))}</span>
           <div class="acciones">
             <a class="btn btn-wa" href="${escaparAttr(urlWhatsApp(
               `57${telefono}`,
@@ -321,7 +337,7 @@ export function construirPagina({ ciudad, departamento, sedes, marcas, motos, si
 <meta name="twitter:description" content="${escaparAttr(descripcion)}" />
 <meta name="twitter:image" content="${escaparAttr(site)}/Logo-Ibiza-motos.png" />
 
-<meta name="geo.region" content="CO-HUI" />
+<meta name="geo.region" content="${escaparAttr(regionISO(departamento))}" />
 <meta name="geo.placename" content="${escaparAttr(`${ciudad}, ${departamento}`)}" />
 <meta name="geo.position" content="${latCentro.toFixed(6)};${lngCentro.toFixed(6)}" />
 <meta name="ICBM" content="${latCentro.toFixed(6)}, ${lngCentro.toFixed(6)}" />
@@ -350,6 +366,7 @@ ${jsonLd({ '@context': 'https://schema.org', '@graph': grafo })}
       <a href="/sucursales">Sucursales</a>
       <a href="/financiamiento">Financiación</a>
     </nav>
+    <a class="tel" href="tel:+57${escaparAttr(telefonoPrincipal)}">${escaparHtml(telefonoLegible)}</a>
   </div>
 </header>
 

@@ -27,6 +27,30 @@ export function slug(texto) {
  */
 export const rutaCiudad = (ciudad) => `/motos-${slug(ciudad)}`;
 
+/**
+ * Codigo ISO 3166-2 del departamento, para la etiqueta `geo.region`. Revienta ante
+ * un departamento desconocido en vez de publicar un codigo falso: antes la plantilla
+ * llevaba 'CO-HUI' escrito a mano, asi que la primera ciudad que no fuera de Huila
+ * habria publicado Huila en los metadatos y otro departamento en el cuerpo.
+ */
+const REGIONES = {
+  Risaralda: 'CO-RIS',
+  Quindío: 'CO-QUI',
+  Caldas: 'CO-CAL',
+  Huila: 'CO-HUI',
+};
+
+export function regionISO(departamento) {
+  const codigo = REGIONES[departamento];
+  if (!codigo) {
+    throw new Error(
+      `regionISO: no tengo el codigo ISO de "${departamento}". ` +
+      'Anadelo a REGIONES en scripts/paginas-ciudad/datos.mjs.',
+    );
+  }
+  return codigo;
+}
+
 /** Sedes de una ciudad que de verdad estan abiertas. */
 export function sedesAbiertasDe(sucursales, ciudad) {
   return sucursales.filter((s) => s.ciudad === ciudad && s.estado !== 'cerrado-temporal');
@@ -167,4 +191,15 @@ export function nodosDealer(grupos, ciudad, departamento, site) {
     if (g.nombreGoogle && g.placeUrl) nodo.sameAs = g.placeUrl;
     return nodo;
   });
+}
+
+/**
+ * Las entradas de sitemap de las paginas de ciudad. Vive aqui, y no suelta en
+ * prerender-meta.mjs, para que se pueda probar sola: el sitemap NO puede listar una
+ * ciudad que el generador va a saltar por no tener sedes abiertas (Review Focus 4).
+ */
+export function rutasCiudadSitemap(sucursales, prioridad = '0.9') {
+  return CIUDADES_CON_PAGINA
+    .filter((ciudad) => sedesAbiertasDe(sucursales, ciudad).length > 0)
+    .map((ciudad) => ({ ruta: rutaCiudad(ciudad), prioridad }));
 }

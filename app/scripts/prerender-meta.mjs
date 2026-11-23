@@ -7,9 +7,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import {
-  CIUDADES_CON_PAGINA, rutaCiudad, sedesAbiertasDe,
-} from './paginas-ciudad/datos.mjs';
+import { rutasCiudadSitemap } from './paginas-ciudad/datos.mjs';
 
 const DIST = 'dist';
 const PUBLIC = 'public';
@@ -234,9 +232,7 @@ if (sinRaster.length) {
 // Paginas de ciudad: las escribe generar-paginas-ciudad.mjs despues de este
 // script, pero el sitemap se arma aqui. Se aplica el MISMO filtro que el
 // generador (sedes abiertas) para no listar una URL que no se va a escribir.
-const rutasCiudad = CIUDADES_CON_PAGINA
-  .filter((ciudad) => sedesAbiertasDe(SUCURSALES, ciudad).length > 0)
-  .map((ciudad) => ({ ruta: rutaCiudad(ciudad), prioridad: '0.9' }));
+const rutasCiudad = rutasCiudadSitemap(SUCURSALES);
 
 const hoy = new Date().toISOString().slice(0, 10);
 const entradas = [

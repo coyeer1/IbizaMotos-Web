@@ -1,5 +1,4 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
@@ -451,8 +450,10 @@ export default function SucursalesPage() {
       {/* Enlace a la pagina de ciudad en HTML puro (/motos-neiva). Va fuera del
           bloque sticky para no estorbar el filtro. */}
       <div className="max-w-7xl mx-auto px-4 pt-4">
-        <Link
-          to="/motos-neiva"
+        {/* <a>, NO <Link>: lo sirve Vercel desde el filesystem y el SPA no tiene
+            ruta para el, asi que <Link> caeria en NotFoundPage. */}
+        <a
+          href="/motos-neiva"
           className="flex items-center gap-2 rounded-xl border border-[#e8e8e8] bg-[#fafafa] px-4 py-3 text-sm text-[#444444] hover:border-ibiza-brand hover:text-ibiza-brand transition"
         >
           <MapPin className="w-4 h-4 flex-shrink-0 text-ibiza-brand" />
@@ -460,7 +461,7 @@ export default function SucursalesPage() {
             <strong className="font-semibold">¿Estás en Neiva?</strong> Mira nuestras sedes de
             Neiva con dirección y WhatsApp de cada asesor.
           </span>
-        </Link>
+        </a>
       </div>
 
       {/* Grid */}

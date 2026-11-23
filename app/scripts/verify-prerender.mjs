@@ -7,6 +7,8 @@ import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { buildSync } from 'esbuild';
 
+import { agruparPorDireccion, sedesAbiertasDe } from './paginas-ciudad/datos.mjs';
+
 const salidaCat = join(mkdtempSync(join(tmpdir(), 'verify-')), 'motorcycles.mjs');
 buildSync({
   entryPoints: ['src/data/motorcycles.ts'],
@@ -111,7 +113,9 @@ for (const [ruta, texto] of Object.entries(RUTAS_FIJAS)) {
 // dejar publicado un numero vencido.
 assert.equal(
   titulo(home), HOME_SEO.title,
-  'index.html y HOME_SEO se separaron: actualiza el <title> de index.html',
+  'index.html y HOME_SEO se separaron. index.html lleva el numero de sucursales ' +
+  'escrito a mano en el <title>, en la meta description y en el og:title: ' +
+  'actualiza los tres a mano (app/index.html) y vuelve a correr el build.',
 );
 const descHome = (home.match(/<meta name="description" content="([^"]*)"/) || [])[1];
 assert.equal(
@@ -155,6 +159,21 @@ assert.match(llms, /^# /, 'llms.txt no empieza con un H1 de Markdown');
 assert.match(llms, /ibizamotos\.co/, 'llms.txt no nombra el dominio');
 assert.match(llms, /Neiva/, 'llms.txt no menciona Neiva');
 assert.doesNotMatch(llms, /<html|<div/i, 'llms.txt trae HTML: es Markdown');
+// Lo lee un agente que no puede comprobarlo: no puede decir que TODAS las rutas se
+// leen sin JavaScript. Solo la <head> va prerenderizada; el <body> de las 192 rutas
+// del SPA llega vacio, que es justo el motivo de que exista este archivo.
+assert.doesNotMatch(
+  llms, /cada ruta[^.]*sin ejecutar JavaScript/i,
+  'llms.txt promete que todas las rutas se leen sin JS, y no es cierto',
+);
+// Y no puede vender el taller como disponible mientras el flag lo tenga apagado.
+const cfg = readFileSync('src/lib/config.ts', 'utf8');
+if (/WORKSHOP_BOOKING_ENABLED:\s*boolean\s*=\s*false/.test(cfg)) {
+  assert.doesNotMatch(
+    llms, /agendar|agenda en linea|reserva/i,
+    'llms.txt ofrece agendar taller y WORKSHOP_BOOKING_ENABLED es false',
+  );
+}
 
 // --- sitemap generado desde el catalogo ---
 const sitemap = readFileSync(join(DIST, 'sitemap.xml'), 'utf8');
@@ -188,18 +207,6 @@ assert.doesNotMatch(
 const kbNeiva = Buffer.byteLength(neivaHtml, 'utf8') / 1024;
 assert.ok(kbNeiva <= 40, 'motos-neiva pesa ' + kbNeiva.toFixed(1) + ' KB y el presupuesto son 40 KB');
 
-// El JSON-LD de la ciudad viaja en el HTML crudo, sin ejecutar JS. Y NUNCA el
-// dealer de Pereira: el prerender lo clona en las demas paginas y aqui seria
-// una senal contradictoria.
-const ldNeiva = bloquesLd(neivaHtml)
-  .flatMap((b) => (Array.isArray(b['@graph']) ? b['@graph'] : [b]));
-assert.equal(
-  ldNeiva.filter((n) => n['@type'] === 'MotorcycleDealer').length, 6,
-  'motos-neiva no trae los 6 MotorcycleDealer',
-);
-assert.ok(ldNeiva.some((n) => n['@type'] === 'FAQPage'), 'motos-neiva no trae FAQPage');
-assert.doesNotMatch(neivaHtml, /#dealer-main/, 'motos-neiva copia el dealer de Pereira');
-
 // Las 6 direcciones reales estan en el HTML crudo.
 const salidaSedes = join(mkdtempSync(join(tmpdir(), 'verify-sedes-')), 'sucursales.mjs');
 buildSync({
@@ -207,11 +214,27 @@ buildSync({
   bundle: true, format: 'esm', platform: 'node', outfile: salidaSedes, logLevel: 'silent',
 });
 const { SUCURSALES } = await import(pathToFileURL(salidaSedes).href);
-const sedesNeiva = SUCURSALES.filter((x) => x.ciudad === 'Neiva' && x.estado !== 'cerrado-temporal');
-assert.equal(sedesNeiva.length, 6, 'Neiva ya no tiene 6 sedes abiertas');
+const sedesNeiva = sedesAbiertasDe(SUCURSALES, 'Neiva');
+assert.ok(sedesNeiva.length > 0, 'Neiva se quedo sin sedes abiertas');
+const gruposNeivaEsperados = agruparPorDireccion(sedesNeiva).length;
 for (const sede of sedesNeiva) {
   assert.ok(neivaHtml.includes(sede.direccion), 'falta la direccion de la sede ' + sede.id);
 }
+
+// El JSON-LD de la ciudad viaja en el HTML crudo, sin ejecutar JS. Y NUNCA el
+// dealer de Pereira: el prerender lo clona en las demas paginas y aqui seria
+// una senal contradictoria.
+const ldNeiva = bloquesLd(neivaHtml)
+  .flatMap((b) => (Array.isArray(b['@graph']) ? b['@graph'] : [b]));
+// El numero sale de los datos, no de un 6 escrito a mano: si cierra o abre una
+// sede, la pagina se ajusta sola y esta asercion la sigue.
+assert.equal(
+  ldNeiva.filter((n) => n['@type'] === 'MotorcycleDealer').length,
+  gruposNeivaEsperados,
+  'motos-neiva no trae un MotorcycleDealer por direccion abierta',
+);
+assert.ok(ldNeiva.some((n) => n['@type'] === 'FAQPage'), 'motos-neiva no trae FAQPage');
+assert.doesNotMatch(neivaHtml, /#dealer-main/, 'motos-neiva copia el dealer de Pereira');
 
 // Esta en el sitemap (la unicidad ya la comprueba la asercion de arriba).
 assert.ok(locs.includes('https://ibizamotos.co/motos-neiva'), 'falta /motos-neiva en el sitemap');

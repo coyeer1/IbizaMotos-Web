@@ -94,7 +94,11 @@ assert.match(d.urlMaps(sinFicha), /^https:\/\/(www\.)?google\.com\/maps\//);
 // pelada y el de la 18 a "GRUPO UMA BAJAJ", que es otra empresa: declarar
 // sameAs ahi le estaria diciendo a Google que somos ellos.
 const conNombre = gruposNei.filter((g) => g.nombreGoogle);
-assert.equal(conNombre.length, 2, 'solo las sedes 16 y 19 tienen ficha propia de Ibiza');
+// Hoy son 2 (sedes 16 y 19). La spec 7.1 le pide al dueno que reclame las fichas
+// de las demas, asi que esto NO se fija en 2: lo que importa es el comportamiento,
+// y eso lo prueba el bucle de abajo. Un build que castiga la mejora que uno mismo
+// pidio ensena a borrar aserciones.
+assert.ok(conNombre.length >= 2, 'se perdio la ficha de Google de alguna sede');
 for (const g of gruposNei) {
   const [n] = d.nodosDealer([g], 'Neiva', 'Huila', SITE);
   if (g.nombreGoogle) {
@@ -109,7 +113,9 @@ for (const g of gruposNei) {
 
 // --- image: solo donde hay foto real (spec 5.8) ---
 const conFoto = gruposNei.filter((g) => g.sedes.some((x) => x.fotos?.length));
-assert.equal(conFoto.length, 4, 'en Neiva solo 4 sedes tienen fotos (las 23 y 24 no)');
+// Hoy 4 de 6 (las 23 y 24 no tienen fotos todavia). Si alguien les toma fotos,
+// sube: no es un defecto.
+assert.ok(conFoto.length >= 4, 'se perdieron las fotos de alguna sede de Neiva');
 for (const g of gruposNei) {
   const [n] = d.nodosDealer([g], 'Neiva', 'Huila', SITE);
   if (g.sedes.some((x) => x.fotos?.length)) {
@@ -138,12 +144,42 @@ assert.equal(d.slug('Neiva'), 'neiva');
 
 // La forma de la URL vive en un solo sitio (plantilla, generador y sitemap).
 assert.equal(d.rutaCiudad('Neiva'), '/motos-neiva');
+
+// --- regionISO: el codigo ISO del departamento, no escrito a mano en la plantilla ---
+assert.equal(d.regionISO('Huila'), 'CO-HUI');
+assert.equal(d.regionISO('Risaralda'), 'CO-RIS');
+assert.equal(d.regionISO('Quindío'), 'CO-QUI');
+assert.equal(d.regionISO('Caldas'), 'CO-CAL');
+// Un departamento desconocido revienta en vez de publicar un codigo falso.
+assert.throws(() => d.regionISO('Amazonas'), /Amazonas/);
+// Todos los departamentos que existen hoy en los datos tienen codigo.
+for (const sede of SUCURSALES) {
+  assert.ok(d.regionISO(sede.departamento), `sin codigo ISO: ${sede.departamento}`);
+}
+
+// --- Review Focus 4: el sitemap aplica el mismo filtro que el generador ---
+assert.deepEqual(d.rutasCiudadSitemap(SUCURSALES), [{ ruta: '/motos-neiva', prioridad: '0.9' }]);
+assert.deepEqual(d.rutasCiudadSitemap([]), [], 'sitemap con ciudades sin datos');
+const todasCerradas = SUCURSALES
+  .filter((sede) => sede.ciudad === 'Neiva')
+  .map((sede) => ({ ...sede, estado: 'cerrado-temporal' }));
+assert.deepEqual(
+  d.rutasCiudadSitemap(todasCerradas), [],
+  'el sitemap listaria /motos-neiva sin una sola sede abierta',
+);
 assert.equal(d.rutaCiudad('Santa Rosa de Cabal'), '/motos-santa-rosa-de-cabal');
 
 // --- Las ciudades con pagina propia ---
 // Solo Neiva en la fase 1: /motos-pereira competiria con el home, que es la
 // pagina que hoy rankea para "motos pereira" (spec 5.1).
-assert.deepEqual(d.CIUDADES_CON_PAGINA, ['Neiva']);
+// La regla de la spec 5.1 no es "solo Neiva para siempre": es que Pereira no puede
+// tener pagina propia, porque competiria con el home, que es la que hoy rankea para
+// "motos pereira". Asi la fase 3 puede anadir ciudades sin tocar esta asercion.
+assert.ok(
+  !d.CIUDADES_CON_PAGINA.includes('Pereira'),
+  '/motos-pereira competiria con el home, que es la pagina que rankea (spec 5.1)',
+);
+assert.ok(d.CIUDADES_CON_PAGINA.includes('Neiva'), 'Neiva perdio su pagina');
 for (const c of d.CIUDADES_CON_PAGINA) {
   assert.ok(d.sedesAbiertasDe(SUCURSALES, c).length > 0, `${c} no tiene sedes abiertas`);
 }
@@ -176,11 +212,40 @@ assert.match(html, /<meta name="description" content="[^"]{70,170}"/, 'descripti
 assert.match(html, /name="geo\.region" content="CO-HUI"/);
 assert.doesNotMatch(html, /CO-RIS/, 'la pagina de Neiva declara geo de Risaralda');
 
+// La MISMA plantilla, otra ciudad: tiene que declarar otra region, otro H1 y otra
+// canonica. Si geo.region estuviera escrito a mano, las dos aserciones de arriba
+// no podrian fallar nunca; esta es la que lo caza. La pagina no se publica: solo
+// Neiva esta en CIUDADES_CON_PAGINA.
+const sedesSR = d.sedesAbiertasDe(SUCURSALES, 'Santa Rosa de Cabal');
+const htmlSR = p.construirPagina({
+  ciudad: 'Santa Rosa de Cabal', departamento: 'Risaralda', sedes: sedesSR,
+  marcas: d.marcasDe(sedesSR), motos: motorcycles, site: SITE, waCrm: '573207520113',
+});
+assert.match(htmlSR, /name="geo\.region" content="CO-RIS"/, 'geo.region esta escrito a mano');
+assert.doesNotMatch(htmlSR, /CO-HUI/, 'la pagina de Santa Rosa declara geo de Huila');
+assert.match(htmlSR, /<h1[^>]*>[^<]*Santa Rosa de Cabal/);
+assert.match(
+  htmlSR,
+  /rel="canonical" href="https:\/\/ibizamotos\.co\/motos-santa-rosa-de-cabal"/,
+);
+
 for (const sede of neiva) {
   assert.ok(html.includes(p.escaparHtml(sede.direccion)), 'falta la direccion de la sede ' + sede.id);
   assert.ok(html.includes('wa.me/57' + sede.telefono), 'falta el WhatsApp de la sede ' + sede.id);
   assert.ok(html.includes(p.escaparHtml(sede.asesor)), 'falta el asesor de la sede ' + sede.id);
 }
+
+// NAP visible (spec 5.3.1 y 5.10): el telefono tiene que estar como TEXTO, no solo
+// escondido dentro de un href de wa.me. Es de las pocas senales locales que el
+// codigo puede mover, y la propia meta description de la pagina lo promete.
+const sinEnlaces = html.replace(/href="[^"]*"/g, '');
+for (const sede of neiva) {
+  assert.ok(
+    sinEnlaces.includes(sede.telefono),
+    `el telefono de la sede ${sede.id} no esta visible, solo dentro de un enlace`,
+  );
+}
+assert.match(html, /href="tel:\+57\d{10}"/, 'falta un enlace tel: para llamar');
 
 // Honestidad: nombra las 3 marcas reales y NO promete las otras 3 en Neiva.
 for (const m of ['Honda', 'Vento', 'Bajaj']) assert.match(html, new RegExp(m));
@@ -260,7 +325,8 @@ for (const card of tarjetasSede) {
   const veces = card.split(marca).length - 1;
   assert.equal(veces, 1, 'la tarjeta sin foto repite la marca ' + marca + ': ' + veces + ' veces');
 }
-assert.equal(conPlaceholder, 2, 'se esperaban 2 tarjetas sin foto (sedes 23 y 24)');
+// Hoy 2. Baja a 0 cuando las sedes 23 y 24 tengan fotos, y eso esta bien.
+assert.ok(conPlaceholder <= 2, 'hay mas tarjetas sin foto que antes');
 
 // El breadcrumb va Inicio > Sucursales > Neiva.
 const bc = nodosLd.find((b) => b['@type'] === 'BreadcrumbList');
@@ -282,6 +348,47 @@ assert.doesNotMatch(imgs[0], /loading="lazy"/, 'la primera imagen va lazy');
 for (const tag of imgs.slice(1)) {
   assert.match(tag, /loading="lazy"/, 'img sin lazy: ' + tag);
 }
+
+// --- Contraste: lo que esta pagina introduce tiene que ser legible ---
+// No se arregla la accesibilidad del SPA (no-objetivo de la spec 2), pero una
+// pagina NUEVA no puede nacer con texto ilegible, y la compuerta del plan le pasa
+// Lighthouse justo a esta.
+const canal = (v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+const luminancia = (hex) => {
+  const n = hex.replace('#', '');
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(n.slice(i, i + 2), 16) / 255);
+  return 0.2126 * canal(r) + 0.7152 * canal(g) + 0.0722 * canal(b);
+};
+const contraste = (a, b) => {
+  const [x, y] = [luminancia(a), luminancia(b)].sort((m, n) => n - m);
+  return (x + 0.05) / (y + 0.05);
+};
+// Control: la formula da los valores conocidos de la tabla WCAG.
+assert.equal(contraste('#ffffff', '#000000').toFixed(0), '21');
+
+const PARES = [
+  { que: 'texto normal sobre la tarjeta', texto: '#b4b4b4', fondo: '#0e0e0e' },
+  { que: 'marca de la sede sin foto', texto: '#8a8a8a', fondo: '#141414' },
+  { que: 'enlaces sobre la tarjeta', texto: '#F58634', fondo: '#0e0e0e' },
+  { que: 'etiqueta dorada', texto: '#f9c846', fondo: '#0e0e0e' },
+  { que: 'texto blanco del boton de WhatsApp (inicio del degradado)', texto: '#ffffff', fondo: '#B5400F' },
+  { que: 'texto blanco del boton de WhatsApp (fin del degradado)', texto: '#ffffff', fondo: '#CC4A12' },
+];
+for (const par of PARES) {
+  const r = contraste(par.texto, par.fondo);
+  assert.ok(
+    r >= 4.5,
+    `${par.que}: ${par.texto} sobre ${par.fondo} da ${r.toFixed(2)}:1, el minimo AA es 4.5`,
+  );
+  // Y los colores de la pareja tienen que ser los que el CSS usa de verdad.
+  assert.ok(
+    p.CSS.toLowerCase().includes(par.texto.toLowerCase())
+      || p.CSS.toLowerCase().includes(par.fondo.toLowerCase()),
+    `${par.que}: ni ${par.texto} ni ${par.fondo} aparecen en el CSS`,
+  );
+}
+// Y el naranja claro decorativo no puede volver a quedar debajo de texto blanco.
+assert.doesNotMatch(p.CSS, /#F58634\s*\)/i, 'el degradado del boton termina en el naranja claro');
 
 // --- Review Focus 3: el escapado es correcto en HTML y en JSON por separado ---
 assert.equal(p.escaparHtml('Tom & "Jerry" <b>'), 'Tom &amp; "Jerry" &lt;b&gt;');
@@ -310,11 +417,31 @@ const ARCHIVOS_CON_ENLACE = ['src/sections/Footer.tsx', 'src/pages/SucursalesPag
 for (const archivo of ARCHIVOS_CON_ENLACE) {
   const fuente = readFileSync(archivo, 'utf8');
   for (const ciudad of d.CIUDADES_CON_PAGINA) {
+    const ruta = d.rutaCiudad(ciudad);
+    // Tiene que ser un <a href> de verdad. Un <Link to> de react-router hace
+    // preventDefault y navega del lado del cliente; como App.tsx NO tiene ruta para
+    // esta pagina (la sirve Vercel desde el filesystem), el router cae en el comodin
+    // "*" y la persona ve el 404 en la URL correcta. Googlebot no lo nota, porque
+    // pide el href al servidor: por eso esto hay que probarlo aparte.
     assert.ok(
-      fuente.includes(d.rutaCiudad(ciudad)),
-      archivo + ' no enlaza ' + d.rutaCiudad(ciudad) + ': la pagina queda huerfana',
+      fuente.includes(`href="${ruta}"`),
+      `${archivo}: ${ruta} no esta como <a href>, y asi la pagina queda huerfana`,
+    );
+    assert.doesNotMatch(
+      fuente, new RegExp(`<Link[^>]*to="${ruta}"`),
+      `${archivo}: ${ruta} va con <Link to>; react-router lo intercepta y cae en el 404`,
     );
   }
+}
+
+// Y el SPA no puede declarar una ruta propia para una pagina que sirve el
+// filesystem: ganaria el archivo y el componente quedaria muerto y confundiendo.
+const appTsx = readFileSync('src/App.tsx', 'utf8');
+for (const ciudad of d.CIUDADES_CON_PAGINA) {
+  assert.ok(
+    !appTsx.includes(d.rutaCiudad(ciudad)),
+    `App.tsx declara una ruta para ${d.rutaCiudad(ciudad)}: se sirve por filesystem, no por el SPA`,
+  );
 }
 
 console.log('check-paginas-ciudad: OK');

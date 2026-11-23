@@ -34,7 +34,8 @@ ciudades; la disponibilidad se consulta en cada sede.
 - [Sucursales](https://ibizamotos.co/sucursales): dirección, teléfono y mapa de cada punto de venta.
 - [Motos en Neiva](https://ibizamotos.co/motos-neiva): las sedes de Neiva (Huila) y las marcas que hay allá.
 - [Financiación](https://ibizamotos.co/financiamiento): con qué entidades se financia y cómo se solicita.
-- [Servicio técnico](https://ibizamotos.co/citas): taller y mantenimiento.
+- [Servicio técnico](https://ibizamotos.co/citas): información del taller. El agendamiento
+  en línea todavía no está abierto; se coordina por WhatsApp.
 - [Términos y condiciones](https://ibizamotos.co/terminos)
 - [Política de privacidad](https://ibizamotos.co/privacidad)
 
@@ -59,6 +60,10 @@ WhatsApp: https://wa.me/573207520113
 - Las cuotas y las tasas de financiación no se publican ni aquí ni en el sitio:
   las da un asesor según el perfil del cliente y la entidad que apruebe.
 - Los horarios de atención no están publicados por sede; se preguntan por WhatsApp.
-- El sitio es una aplicación de una sola página, pero cada ruta se sirve con su
-  propio HTML, su propio título y su propio JSON-LD, legibles sin ejecutar JavaScript.
+- El sitio es una aplicación de una sola página. Cada ruta se sirve con su propio
+  `<title>`, su propia descripción y su propio JSON-LD en el `<head>`, legibles sin
+  ejecutar JavaScript. El **contenido** de esas rutas, en cambio, lo pinta JavaScript:
+  si no lo ejecutas, el `<body>` llega vacío.
+- La excepción es `/motos-neiva`: esa página es HTML completo, sin JavaScript, y se
+  lee entera tal como llega. Si necesitas datos de las sedes, úsala.
 - Mapa del sitio: https://ibizamotos.co/sitemap.xml
