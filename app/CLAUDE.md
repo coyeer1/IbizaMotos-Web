@@ -11,7 +11,23 @@ npm run lint       # ESLint
 npm run preview    # Preview production build locally
 ```
 
-There are no tests in this project.
+No hay framework de test, pero **el build SI prueba**: `npm run build` encadena tres
+scripts de `node:assert/strict` y falla si alguno no pasa.
+
+| Script | Qué prueba |
+|---|---|
+| `scripts/check-seotexts.mjs` | Unitario de `src/lib/seoTexts.ts`: largos de title y description, tildes, y que `/citas` no prometa agendar mientras `WORKSHOP_BOOKING_ENABLED` sea `false` |
+| `scripts/check-paginas-ciudad.mjs` | Unitario de `scripts/paginas-ciudad/`: selección de sedes, deduplicación por dirección, nodos JSON-LD, la plantilla HTML y el contraste de sus colores |
+| `scripts/verify-prerender.mjs` | Integración sobre `dist/`: que el título del HTML crudo sea el de `seoTexts`, el presupuesto de 40 KB de `/motos-neiva`, el sitemap y `llms.txt` |
+
+Para correr uno solo: `node scripts/<nombre>.mjs` (los dos `check` no necesitan `dist`;
+`verify-prerender` sí, así que antes hay que construir).
+
+**Las páginas de ciudad** (`/motos-neiva`) son HTML puro generado en el build por
+`scripts/generar-paginas-ciudad.mjs`, **no rutas del SPA**: Vercel las sirve desde el
+filesystem, que gana al rewrite comodín. Por eso se enlazan con `<a href>` y nunca con
+`<Link to>` de react-router, que las interceptaría y caería en `NotFoundPage`. Las
+ciudades con página viven en `CIUDADES_CON_PAGINA` (`scripts/paginas-ciudad/datos.mjs`).
 
 ## Environment Variables
 
