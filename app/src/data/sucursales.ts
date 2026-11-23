@@ -15,6 +15,18 @@ export interface Sucursal {
   lat: number;
   lng: number;
   placeUrl?: string;
+  /**
+   * Nombre con el que Google muestra la ficha de esta sede, cuando existe una
+   * ficha que de verdad identifica a Ibiza. Se usa como `name` del nodo
+   * MotorcycleDealer de las paginas de ciudad, y es lo unico que habilita
+   * `sameAs` hacia `placeUrl` (afirmar identidad hacia una ficha ajena le diria
+   * a Google que somos otra empresa).
+   *
+   * Resuelto una vez contra maps.app.goo.gl el 2026-11-23. Las sedes 17 y 18 de
+   * Neiva tienen `placeUrl` pero NO llevan este campo: la 17 resuelve a una
+   * direccion pelada ("Cra 5 #12-44, Neiva") y la 18 a "GRUPO UMA BAJAJ".
+   */
+  nombreGoogle?: string;
   /** Sale en la web con el aviso "Cerrado temporalmente". */
   estado?: 'cerrado-temporal';
 }
@@ -257,6 +269,7 @@ export const SUCURSALES: Sucursal[] = [
     color: '#cc0000',
     lat: 2.930939, lng: -75.290289,
     placeUrl: 'https://maps.app.goo.gl/sTs1q4j5cA2XtMGG7',
+    nombreGoogle: 'Honda Neiva Ibiza Motos',
   },
   {
     id: 17, marca: 'Vento', asesor: 'Alejandra Medina',
@@ -296,6 +309,7 @@ export const SUCURSALES: Sucursal[] = [
     color: '#cc0000',
     lat: 2.924856, lng: -75.285825,
     placeUrl: 'https://maps.app.goo.gl/qPP7ZQv7Mjd9kDuk7',
+    nombreGoogle: 'Ibiza Motos S.A.S',
   },
   {
     id: 23, marca: 'Vento', asesor: 'Sebastian Artunduaga',
