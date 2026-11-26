@@ -21,6 +21,22 @@ export const BUSINESS = {
 // flujo (precios, botones "Agendar Cita" y el asistente completo) sin más cambios.
 export const WORKSHOP_BOOKING_ENABLED: boolean = false;
 
+// ─── WhatsApp del CRM ─────────────────────────────────────────────────────────
+// La línea que REPARTE. Por aquí entran los contactos **generales** —el botón
+// flotante, el botón del encabezado y el "Escríbenos" del footer—, que son los de
+// "todavía no sé qué quiero": el CRM los distribuye entre los asesores.
+//
+// Los CTA por marca y por moto NO pasan por aquí: van al asesor de la marca
+// (`BRAND_CONTACTS`), que atiende mejor a quien ya sabe qué moto busca. Decisión
+// del dueño, 2026-11-26.
+//
+// `BUSINESS.whatsappNumber` sigue siendo la línea anterior y gobierna el resto
+// (financiación, blog, buscador, repuestos, citas) y el `tel:`.
+//
+// También lo lee `scripts/generar-paginas-ciudad.mjs` para el CTA de /motos-neiva,
+// así que el número vive **solo aquí**; hay un test que lo comprueba.
+export const CRM_WHATSAPP = '573207520113';
+
 // Generate WhatsApp URL with pre-filled message
 export function getWhatsAppUrl(message: string): string {
   return `https://wa.me/${BUSINESS.whatsappNumber}?text=${encodeURIComponent(message)}`;
@@ -44,8 +60,14 @@ export function getPartWhatsApp(partName: string): string {
   return getWhatsAppUrl(`Hola, quiero consultar por el repuesto: ${partName}. ¿Está disponible?`);
 }
 
+/**
+ * Contacto general: botón flotante, botón del encabezado y footer. Sale por el
+ * CRM, no por `BUSINESS.whatsappNumber`. La marca `[web]` le dice al CRM de dónde
+ * viene el lead.
+ */
 export function getGeneralWhatsApp(): string {
-  return getWhatsAppUrl('Hola, quiero más información sobre sus motos y servicios.');
+  const mensaje = 'Hola, quiero más información sobre sus motos y servicios. [web]';
+  return `https://wa.me/${CRM_WHATSAPP}?text=${encodeURIComponent(mensaje)}`;
 }
 
 // ─── Contactos por marca ───────────────────────────────────────────────────────

@@ -18,13 +18,6 @@ import { construirPagina } from './paginas-ciudad/plantilla.mjs';
 
 const DIST = 'dist';
 
-/**
- * WhatsApp del CRM. Decision del dueno el 2026-11-23 (spec 5.5): el CTA de las
- * paginas de ciudad entra por el CRM, no por `BUSINESS.whatsappNumber` de
- * src/lib/config.ts, que es otro numero y gobierna todos los CTA del SPA.
- * Cambiarlo alla habria redirigido el sitio entero, que nadie pidio.
- */
-const WA_CRM = '573207520113';
 
 /** Techo de peso por pagina (spec 5.7). verify-prerender.mjs lo vuelve a comprobar. */
 const PRESUPUESTO_KB = 40;
@@ -41,6 +34,9 @@ function cargarTS(entrada, nombre) {
 }
 
 const { SITE } = await cargarTS('src/lib/seoTexts.ts', 'seoTexts');
+// El numero del CRM vive en src/lib/config.ts y nada mas: el SPA y esta pagina
+// leen el mismo, para que cambiarlo en un sitio no deje el otro atras.
+const { CRM_WHATSAPP } = await cargarTS('src/lib/config.ts', 'config');
 const { SUCURSALES } = await cargarTS('src/data/sucursales.ts', 'sucursales');
 const { motorcycles } = await cargarTS('src/data/motorcycles.ts', 'motorcycles');
 
@@ -63,7 +59,7 @@ for (const ciudad of CIUDADES_CON_PAGINA) {
     marcas: marcasDe(sedes),
     motos: motorcycles,
     site: SITE,
-    waCrm: WA_CRM,
+    waCrm: CRM_WHATSAPP,
   });
 
   const kb = Buffer.byteLength(html, 'utf8') / 1024;

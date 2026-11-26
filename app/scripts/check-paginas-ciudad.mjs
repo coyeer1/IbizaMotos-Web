@@ -453,4 +453,34 @@ for (const ciudad of d.CIUDADES_CON_PAGINA) {
   );
 }
 
+// ===========================================================================
+// El WhatsApp del CRM: una sola definicion para el SPA y para el generador
+// ===========================================================================
+const cfg = await cargarTS('src/lib/config.ts', 'config');
+
+assert.equal(cfg.CRM_WHATSAPP, '573207520113', 'cambio el numero del CRM');
+
+// Los tres contactos generales (boton flotante, encabezado y footer) entran por
+// el CRM: son los de "todavia no se que quiero", y el CRM es quien reparte.
+assert.match(
+  cfg.getGeneralWhatsApp(), new RegExp('^https://wa\\.me/' + cfg.CRM_WHATSAPP + '\\?'),
+  'el contacto general no sale por el CRM',
+);
+
+// Pero los CTA por marca NO pasan por el CRM: van al asesor de esa marca, que
+// atiende mejor a quien ya sabe que moto busca.
+for (const marca of Object.keys(cfg.BRAND_CONTACTS)) {
+  assert.doesNotMatch(
+    cfg.getBrandSalesWhatsApp(marca), new RegExp(cfg.CRM_WHATSAPP),
+    'el CTA de ' + marca + ' se fue al CRM en vez del asesor de la marca',
+  );
+}
+
+// Y el generador de paginas de ciudad no puede tener su propia copia del numero.
+const fuenteGenerador = readFileSync('scripts/generar-paginas-ciudad.mjs', 'utf8');
+assert.doesNotMatch(
+  fuenteGenerador, /'573207520113'/,
+  'el generador trae el numero del CRM escrito a mano: tiene que leerlo de config.ts',
+);
+
 console.log('check-paginas-ciudad: OK');
