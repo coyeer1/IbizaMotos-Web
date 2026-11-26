@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { MapPin, Phone, Mail, ChevronRight, ExternalLink } from 'lucide-react';
 import { brands } from '@/data/motorcycles';
 import { SUCURSALES_ABIERTAS } from '@/data/sucursales';
-import { getGeneralWhatsApp } from '@/lib/config';
+import { getGeneralWhatsApp, CRM_TEL, CRM_TEL_VISIBLE } from '@/lib/config';
 import { scrollToSectionWhenReady } from '@/lib/scrollToSection';
 import { ANALYTICS_CONFIGURED, revokeConsent } from '@/lib/analytics';
 
@@ -186,7 +186,7 @@ export default function Footer() {
               </li>
               <li className="flex items-center gap-3 text-white/60 text-sm">
                 <Phone className="w-5 h-5 text-ibiza-brand flex-shrink-0" />
-                <a href="tel:+573052884546" className="hover:text-white transition-colors duration-200">(+57) 305 288 4546</a>
+                <a href={`tel:${CRM_TEL}`} className="hover:text-white transition-colors duration-200">{CRM_TEL_VISIBLE}</a>
               </li>
               <li className="flex items-center gap-3 text-white/60 text-sm">
                 <Mail className="w-5 h-5 text-ibiza-brand flex-shrink-0" />

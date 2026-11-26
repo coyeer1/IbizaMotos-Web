@@ -37,6 +37,12 @@ export const WORKSHOP_BOOKING_ENABLED: boolean = false;
 // así que el número vive **solo aquí**; hay un test que lo comprueba.
 export const CRM_WHATSAPP = '573207520113';
 
+// El mismo numero, para llamar y para leer. Se DERIVAN de CRM_WHATSAPP a proposito:
+// asi el numero sigue escrito una sola vez y cambiarlo arriba los arrastra a los dos.
+export const CRM_TEL = `+${CRM_WHATSAPP}`;
+export const CRM_TEL_VISIBLE =
+  `(+57) ${CRM_WHATSAPP.slice(2, 5)} ${CRM_WHATSAPP.slice(5, 8)} ${CRM_WHATSAPP.slice(8)}`;
+
 // Generate WhatsApp URL with pre-filled message
 export function getWhatsAppUrl(message: string): string {
   return `https://wa.me/${BUSINESS.whatsappNumber}?text=${encodeURIComponent(message)}`;

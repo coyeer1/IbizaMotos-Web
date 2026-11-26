@@ -483,4 +483,18 @@ assert.doesNotMatch(
   'el generador trae el numero del CRM escrito a mano: tiene que leerlo de config.ts',
 );
 
+// El telefono visible del footer es el del CRM, y se deriva del mismo numero.
+assert.equal(cfg.CRM_TEL, '+573207520113', 'el tel: del CRM dejo de apuntar al CRM');
+assert.equal(
+  cfg.CRM_TEL_VISIBLE, '(+57) 320 752 0113',
+  'el numero del CRM se lee mal: revisa como se corta CRM_WHATSAPP',
+);
+
+// Y el footer no puede volver a traerlo escrito a mano.
+const fuenteFooter = readFileSync('src/sections/Footer.tsx', 'utf8');
+assert.doesNotMatch(
+  fuenteFooter, /3052884546|305 288 4546/,
+  'el footer volvio a mostrar el numero viejo escrito a mano',
+);
+
 console.log('check-paginas-ciudad: OK');
