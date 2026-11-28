@@ -2,9 +2,21 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Home, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useSEO } from '@/hooks/useSEO';
 
 export default function NotFoundPage() {
   const navigate = useNavigate();
+
+  // Vercel responde HTTP 200 con el cascaron del SPA a CUALQUIER URL que no
+  // exista, y ese cascaron trae la canonical del home. Sin esto, /lo-que-sea,
+  // /moto/99999 y hasta /Sucursales con mayuscula entran a Google como copias
+  // del home. useSEO pone aqui su propia canonical (la ruta actual) y el
+  // noindex; al navegar a otra ruta los devuelve a su sitio.
+  useSEO({
+    title: 'Página no encontrada | Ibiza Motos',
+    description: 'La página que buscas no existe o cambió de dirección.',
+    robots: 'noindex, follow',
+  });
 
   return (
     <div className="min-h-screen bg-[#ffffff] flex items-center justify-center px-4">

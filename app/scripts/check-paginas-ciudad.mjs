@@ -497,4 +497,18 @@ assert.doesNotMatch(
   'el footer volvio a mostrar el numero viejo escrito a mano',
 );
 
+// La 404 tiene que declararse noindex. Vercel contesta 200 a cualquier URL
+// inexistente, asi que sin esto Google indexa copias del home sin limite.
+const fuente404 = readFileSync('src/pages/NotFoundPage.tsx', 'utf8');
+assert.match(
+  fuente404, /robots:\s*'noindex/,
+  'la pagina 404 dejo de declararse noindex: Vercel responde 200 a todo y se indexan copias del home',
+);
+
+const fuenteSeo = readFileSync('src/hooks/useSEO.ts', 'utf8');
+assert.match(
+  fuenteSeo, /setMetaName\('robots', 'index, follow'\)/,
+  'useSEO ya no restaura el robots al salir: el noindex de la 404 se quedaria pegado en el resto del sitio',
+);
+
 console.log('check-paginas-ciudad: OK');

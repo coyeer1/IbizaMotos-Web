@@ -64,6 +64,12 @@ for (const r of RUTAS) {
 }
 
 // /citas NO puede prometer agendar mientras el taller esté apagado por flag.
+// /citas perdio "Pereira" en el commit 66b8603 y con ella las busquedas de
+// "taller de motos pereira". La ciudad vuelve; la promesa de agendar no, porque
+// WORKSHOP_BOOKING_ENABLED sigue en false.
+assert.match(seo.RUTAS_FIJAS['/citas'].title, /Pereira/,
+  '/citas volvio a quedarse sin ciudad en el title');
+
 assert.doesNotMatch(seo.RUTAS_FIJAS['/citas'].title, /Agenda|Reserva/i,
   '/citas promete agendar y WORKSHOP_BOOKING_ENABLED es false');
 

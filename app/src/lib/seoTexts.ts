@@ -72,7 +72,7 @@ export const RUTAS_FIJAS: Record<string, { title: string; description: string }>
   // test que lo prohíbe. Si algún día se enciende el flag, hay que fortalecer este
   // título Y aflojar esa aserción en check-seotexts.mjs, en el mismo commit.
   '/citas': {
-    title: 'Servicio técnico de motos | Ibiza Motos',
+    title: 'Servicio técnico de motos en Pereira | Ibiza Motos',
     description:
       'Conoce nuestro servicio técnico especializado para Suzuki, Honda, Bajaj, AKT, Hero y Vento en Pereira, el Eje Cafetero y Neiva.',
   },

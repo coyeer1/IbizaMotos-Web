@@ -12,6 +12,15 @@ export interface SEOOptions {
   image?: string;
   /** og:type — "website" por defecto, "product" para fichas de moto, "article" para blog. */
   type?: string;
+  /**
+   * Valor de <meta name="robots">. Por defecto no se toca, porque index.html ya
+   * trae "index, follow" y casi todas las rutas quieren eso.
+   *
+   * Lo usa la pagina 404: Vercel sirve el cascaron del SPA con HTTP 200 para
+   * cualquier URL inexistente, asi que sin esto Google ve una pagina valida mas,
+   * duplicada del home y con su misma canonical. Con "noindex" deja de contarlas.
+   */
+  robots?: string;
 }
 
 function upsert(selector: string, create: () => HTMLElement, attr: string, value: string) {
@@ -47,7 +56,7 @@ function setMetaProp(prop: string, content: string) {
  * Cada página llama a useSEO(...) con su propio título/descr. única → más
  * páginas posicionables y mejores resultados en búsquedas locales.
  */
-export function useSEO({ title, description, path, image, type = 'website' }: SEOOptions) {
+export function useSEO({ title, description, path, image, type = 'website', robots }: SEOOptions) {
   useEffect(() => {
     document.title = title;
 
@@ -58,6 +67,8 @@ export function useSEO({ title, description, path, image, type = 'website' }: SE
       'href',
       url,
     );
+
+    if (robots) setMetaName('robots', robots);
 
     setMetaProp('og:title', title);
     setMetaProp('og:url', url);
@@ -78,9 +89,12 @@ export function useSEO({ title, description, path, image, type = 'website' }: SE
 
     return () => {
       document.title = DEFAULT_TITLE;
+      // Al salir de una ruta noindex hay que devolver el valor de index.html, o
+      // el "noindex" se quedaria pegado en las rutas que si queremos indexar.
+      if (robots) setMetaName('robots', 'index, follow');
       // Restaura el canonical al home para no dejar uno obsoleto al cambiar de ruta.
       const c = document.head.querySelector('link[rel="canonical"]');
       if (c) c.setAttribute('href', SITE);
     };
-  }, [title, description, path, image, type]);
+  }, [title, description, path, image, type, robots]);
 }
