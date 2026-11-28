@@ -162,7 +162,7 @@ export default function PrivacyPage() {
           {/* Contact CTA */}
           <Reveal delay={0.05}><div className="bg-ibiza-brand/10 border border-ibiza-brand/20 rounded-2xl p-6 mt-4">
             <p className="text-white font-semibold mb-1">¿Tiene preguntas sobre esta política?</p>
-            <p className="text-white/60 text-sm mb-3">Escríbanos y le respondemos en menos de 24 horas.</p>
+            <p className="text-white/60 text-sm mb-3">Escríbanos y le respondemos. Las solicitudes sobre sus datos personales se atienden dentro de los plazos de la Ley 1581 de 2012.</p>
             <a
               href={`mailto:${EMAIL}`}
               className="inline-flex items-center gap-2 bg-ibiza-brand hover:bg-ibiza-brand/90 text-white text-sm font-bold px-5 py-2.5 rounded-xl transition-colors"

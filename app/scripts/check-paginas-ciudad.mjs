@@ -511,4 +511,63 @@ assert.match(
   'useSEO ya no restaura el robots al salir: el noindex de la 404 se quedaria pegado en el resto del sitio',
 );
 
+// ===========================================================================
+// Las paginas legales no prometen plazos de respuesta inventados
+// ===========================================================================
+// Una promesa en un documento legal que despues no se cumple es peor que no
+// haberla hecho. Los plazos que valen los fija la Ley 1581 de 2012 (10 dias
+// habiles para consultas, 15 para reclamos) y las paginas ya los citan.
+//
+// Ojo: esto NO aplica a las promesas comerciales de financiacion ("aprobacion
+// en 24 horas"), que son otra cosa y viven en FinancingPage, FinancingTeaser y
+// el title de /financiamiento.
+const PAGINAS_LEGALES = [
+  'src/pages/PrivacyPage.tsx',
+  'src/pages/TermsPage.tsx',
+  'src/pages/DataDeletionPage.tsx',
+  'public/privacidad.html',
+  'public/eliminacion-datos.html',
+];
+
+for (const ruta of PAGINAS_LEGALES) {
+  const texto = readFileSync(ruta, 'utf8');
+  assert.doesNotMatch(
+    texto, /en menos de \d+\s*horas?/i,
+    ruta + ': volvio a prometer un plazo de respuesta en horas. Los plazos legales ' +
+    'son los de la Ley 1581 de 2012, y prometer menos expone al negocio sin ganar nada.',
+  );
+}
+
+// El contacto de las paginas legales es el del RESPONSABLE DEL TRATAMIENTO, o
+// sea la empresa (BUSINESS.email), nunca el correo personal de quien las escribio.
+// Las estaticas llevaban el de un aprendiz cuyo contrato termina: un derecho de
+// habeas data no puede depender de una cuenta que manana no atiende nadie.
+for (const ruta of PAGINAS_LEGALES) {
+  const texto = readFileSync(ruta, 'utf8');
+  const correos = [...new Set(texto.match(/[\w.+-]+@[\w-]+\.[\w.]+/g) ?? [])];
+  for (const c of correos) {
+    assert.equal(
+      c, cfg.BUSINESS.email,
+      ruta + ' publica el correo ' + c + ' como contacto legal, y el responsable ' +
+      'del tratamiento es ' + cfg.BUSINESS.email,
+    );
+  }
+}
+
+// Y las dos versiones de la politica de privacidad tienen que coincidir en el
+// plazo: /privacidad sirve el HTML estatico a quien entra directo y la pagina de
+// React a quien llega haciendo clic dentro del sitio.
+for (const par of [
+  ['src/pages/PrivacyPage.tsx', 'public/privacidad.html'],
+  ['src/pages/DataDeletionPage.tsx', 'public/eliminacion-datos.html'],
+]) {
+  const [reactiva, estatica] = par.map((p) => readFileSync(p, 'utf8'));
+  const plazo = /10 d(í|i)as h(á|a)biles/;
+  assert.equal(
+    plazo.test(reactiva), plazo.test(estatica),
+    par[0] + ' y ' + par[1] + ' no dicen lo mismo sobre el plazo legal: son la ' +
+    'misma pagina para el visitante y no pueden contradecirse',
+  );
+}
+
 console.log('check-paginas-ciudad: OK');

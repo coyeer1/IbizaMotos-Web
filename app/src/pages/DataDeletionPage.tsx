@@ -134,7 +134,7 @@ export default function DataDeletionPage() {
 
           <Reveal delay={0.05}><div className="bg-ibiza-brand/10 border border-ibiza-brand/20 rounded-2xl p-6 mt-4">
             <p className="text-white font-semibold mb-1">¿Dudas adicionales?</p>
-            <p className="text-white/60 text-sm mb-3">Escríbenos y te respondemos en menos de 24 horas.</p>
+            <p className="text-white/60 text-sm mb-3">Escríbenos y te respondemos dentro del plazo legal de 10 días hábiles.</p>
             <a
               href={`mailto:${EMAIL}`}
               className="inline-flex items-center gap-2 bg-ibiza-brand hover:bg-ibiza-brand/90 text-white text-sm font-bold px-5 py-2.5 rounded-xl transition-colors"
