@@ -39,6 +39,20 @@ ciudades; la disponibilidad se consulta en cada sede.
 - [Términos y condiciones](https://ibizamotos.co/terminos)
 - [Política de privacidad](https://ibizamotos.co/privacidad)
 
+### Catálogo por tipo de moto
+
+Estas siete páginas son HTML completo, sin JavaScript, y traen la lista de motos
+con su precio del mes y el enlace a cada ficha. Son la forma más rápida de ver el
+catálogo entero sin ejecutar nada.
+
+- [Scooters](https://ibizamotos.co/motos-scooters): automáticas, sin cambios.
+- [Motos de ciudad](https://ibizamotos.co/motos-city): cilindraje bajo, bajo consumo.
+- [Deportivas de calle](https://ibizamotos.co/motos-urban-sport): naked y deportivas de media cilindrada.
+- [Doble propósito](https://ibizamotos.co/motos-enduro): asfalto y destapado.
+- [Aventura y viaje](https://ibizamotos.co/motos-adventure): carretera y equipaje.
+- [Custom](https://ibizamotos.co/motos-rebels): línea clásica, postura relajada.
+- [Motocarros](https://ibizamotos.co/motos-motocarros): tres ruedas, para carga.
+
 ### Catálogo por marca
 
 - [Suzuki](https://ibizamotos.co/marca/suzuki)
@@ -64,6 +78,10 @@ WhatsApp: https://wa.me/573207520113
   `<title>`, su propia descripción y su propio JSON-LD en el `<head>`, legibles sin
   ejecutar JavaScript. El **contenido** de esas rutas, en cambio, lo pinta JavaScript:
   si no lo ejecutas, el `<body>` llega vacío.
-- La excepción es `/motos-neiva`: esa página es HTML completo, sin JavaScript, y se
-  lee entera tal como llega. Si necesitas datos de las sedes, úsala.
+- Las excepciones son `/motos-neiva` y las siete páginas de "catálogo por tipo":
+  son HTML completo, sin JavaScript, y se leen enteras tal como llegan. Para datos
+  de las sedes usa `/motos-neiva`; para el catálogo con precios, las de tipo.
+- Las fichas individuales (`/moto/<id>`) sí dependen de JavaScript en el cuerpo,
+  pero su `<head>` trae título, descripción y JSON-LD `Product` legibles sin
+  ejecutarlo. Los enlaces a todas ellas están en las páginas de tipo.
 - Mapa del sitio: https://ibizamotos.co/sitemap.xml

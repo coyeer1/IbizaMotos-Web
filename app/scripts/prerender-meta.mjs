@@ -8,6 +8,7 @@ import { join, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { rutasCiudadSitemap } from './paginas-ciudad/datos.mjs';
+import { rutasCategoriaSitemap } from './paginas-categoria/datos.mjs';
 
 const DIST = 'dist';
 const PUBLIC = 'public';
@@ -233,12 +234,16 @@ if (sinRaster.length) {
 // script, pero el sitemap se arma aqui. Se aplica el MISMO filtro que el
 // generador (sedes abiertas) para no listar una URL que no se va a escribir.
 const rutasCiudad = rutasCiudadSitemap(SUCURSALES);
+// Paginas de categoria: las escribe generar-paginas-categoria.mjs, tambien
+// despues de este script. Mismo filtro que el generador (categoria con motos).
+const rutasCategoria = rutasCategoriaSitemap(datos.motorcycles);
 
 const hoy = new Date().toISOString().slice(0, 10);
 const entradas = [
   { ruta: '/', prioridad: '1.0' },
   ...rutasSitemap,
   ...rutasCiudad,
+  ...rutasCategoria,
   ...RUTAS_SOLO_SITEMAP.map((ruta) => ({ ruta, prioridad: '0.7' })),
 ];
 const xml =

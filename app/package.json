@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && node scripts/prerender-meta.mjs && node scripts/generar-paginas-ciudad.mjs && node scripts/check-seotexts.mjs && node scripts/check-paginas-ciudad.mjs && node scripts/verify-prerender.mjs",
+    "build": "tsc -b && vite build && node scripts/prerender-meta.mjs && node scripts/generar-paginas-ciudad.mjs && node scripts/generar-paginas-categoria.mjs && node scripts/check-seotexts.mjs && node scripts/check-paginas-ciudad.mjs && node scripts/check-paginas-categoria.mjs && node scripts/verify-prerender.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
   },

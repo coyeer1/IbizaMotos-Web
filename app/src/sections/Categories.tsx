@@ -5,6 +5,35 @@ import { motion } from 'framer-motion';
 import Reveal from '@/components/Reveal';
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
+/**
+ * De la categoria del catalogo a su pagina estatica.
+ *
+ * Estas paginas las genera el build (scripts/generar-paginas-categoria.mjs) y las
+ * sirve Vercel desde el filesystem: NO son rutas del SPA. Por eso se enlazan con
+ * <a href> y nunca con <Link to>, que react-router interceptaria para caer en la
+ * 404. Hay un test que lo comprueba.
+ */
+const RUTA_CATEGORIA: Record<string, string> = {
+  'City': '/motos-city',
+  'Scooters': '/motos-scooters',
+  'Urban Sport': '/motos-urban-sport',
+  'Enduro': '/motos-enduro',
+  'Adventure': '/motos-adventure',
+  'Rebels': '/motos-rebels',
+  'Motocarros': '/motos-motocarros',
+};
+
+/** Las 7, para la fila de enlaces: el carrusel solo muestra 5 tarjetas. */
+const TODAS_LAS_CATEGORIAS: { ruta: string; nombre: string }[] = [
+  { ruta: '/motos-scooters', nombre: 'Scooters' },
+  { ruta: '/motos-city', nombre: 'Motos de ciudad' },
+  { ruta: '/motos-urban-sport', nombre: 'Deportivas de calle' },
+  { ruta: '/motos-enduro', nombre: 'Doble propósito' },
+  { ruta: '/motos-adventure', nombre: 'Aventura y viaje' },
+  { ruta: '/motos-rebels', nombre: 'Custom' },
+  { ruta: '/motos-motocarros', nombre: 'Motocarros' },
+];
+
 const CATEGORIES = [
   {
     slug: 'calle',
@@ -187,11 +216,9 @@ export default function Categories() {
           className="flex gap-1 overflow-x-auto scroll-smooth snap-x snap-mandatory no-scrollbar"
         >
           {CATEGORIES.map((cat) => (
-            <button
+            <a
               key={cat.slug}
-              onClick={() =>
-                navigate(`/marca/todas?categoria=${encodeURIComponent(cat.filterCategory)}`)
-              }
+              href={RUTA_CATEGORIA[cat.filterCategory]}
               className="cat-card group relative flex-shrink-0 snap-start overflow-hidden cursor-pointer transition-all duration-[350ms] ease-out hover:-translate-y-1.5 focus:outline-none rounded-xl"
               style={{
                 width: 'clamp(260px, 82vw, 380px)',
@@ -243,7 +270,7 @@ export default function Categories() {
                   Conócelas
                 </span>
               </div>
-            </button>
+            </a>
           ))}
         </div>
 
@@ -294,6 +321,30 @@ export default function Categories() {
             />
           ))}
         </div>
+
+        {/* ── Las 7 categorías ──
+            El carrusel solo muestra 5 tarjetas y dos de ellas van a la misma
+            categoría. Esta fila enlaza las 7 páginas, que es lo que necesita
+            quien busca "scooters en Pereira" — y lo que necesita Google para
+            llegar a las fichas de moto: el <body> del SPA sale vacío, así que
+            estas páginas estáticas son hoy la única forma de que las encuentre
+            sin ejecutar JavaScript. Van con <a href>, nunca con <Link to>. */}
+        <nav aria-label="Categorías de moto" className="mt-8 px-6">
+          <ul className="flex flex-wrap justify-center gap-x-2 gap-y-2">
+            {TODAS_LAS_CATEGORIAS.map((c) => (
+              <li key={c.ruta}>
+                <a
+                  href={c.ruta}
+                  className="inline-block rounded-full border border-[#e2e2e2] px-4 py-2
+                             text-sm font-medium text-[#333] transition-colors duration-200
+                             hover:border-[#CC4A12] hover:text-[#CC4A12]"
+                >
+                  {c.nombre}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </motion.div>
     </section>
   );

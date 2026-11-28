@@ -11,17 +11,27 @@ npm run lint       # ESLint
 npm run preview    # Preview production build locally
 ```
 
-No hay framework de test, pero **el build SI prueba**: `npm run build` encadena tres
+No hay framework de test, pero **el build SI prueba**: `npm run build` encadena cuatro
 scripts de `node:assert/strict` y falla si alguno no pasa.
 
 | Script | Qué prueba |
 |---|---|
 | `scripts/check-seotexts.mjs` | Unitario de `src/lib/seoTexts.ts`: largos de title y description, tildes, y que `/citas` no prometa agendar mientras `WORKSHOP_BOOKING_ENABLED` sea `false` |
 | `scripts/check-paginas-ciudad.mjs` | Unitario de `scripts/paginas-ciudad/`: selección de sedes, deduplicación por dirección, nodos JSON-LD, la plantilla HTML y el contraste de sus colores |
+| `scripts/check-paginas-categoria.mjs` | Unitario de `scripts/paginas-categoria/`: que las 7 categorías cubran el catálogo entero sin solapes, que ninguna moto quede sin página, la plantilla y que el home las enlace con `<a href>` |
 | `scripts/verify-prerender.mjs` | Integración sobre `dist/`: que el título del HTML crudo sea el de `seoTexts`, el presupuesto de 40 KB de `/motos-neiva`, el sitemap y `llms.txt` |
 
 Para correr uno solo: `node scripts/<nombre>.mjs` (los dos `check` no necesitan `dist`;
 `verify-prerender` sí, así que antes hay que construir).
+
+**Las páginas de categoría** (`/motos-scooters`, `/motos-city`, `/motos-urban-sport`,
+`/motos-enduro`, `/motos-adventure`, `/motos-rebels`, `/motos-motocarros`) son HTML puro
+generado por `scripts/generar-paginas-categoria.mjs`, con el mismo mecanismo que las de
+ciudad. Existen por dos razones: las 7 categorías vivían todas detrás de
+`/marca/todas?categoria=X`, que es **una sola URL indexable**; y como el `<body>` del SPA
+llega vacío, **son hoy la única fuente de enlaces en HTML crudo hacia las 164 fichas de
+moto**. Si agregas una categoría nueva al catálogo, `check-paginas-categoria.mjs` rompe el
+build hasta que la añadas a `CATEGORIAS` en `scripts/paginas-categoria/datos.mjs`.
 
 **Las páginas de ciudad** (`/motos-neiva`) son HTML puro generado en el build por
 `scripts/generar-paginas-ciudad.mjs`, **no rutas del SPA**: Vercel las sirve desde el

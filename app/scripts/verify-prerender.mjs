@@ -207,6 +207,53 @@ assert.doesNotMatch(
 const kbNeiva = Buffer.byteLength(neivaHtml, 'utf8') / 1024;
 assert.ok(kbNeiva <= 40, 'motos-neiva pesa ' + kbNeiva.toFixed(1) + ' KB y el presupuesto son 40 KB');
 
+// --- Paginas de categoria: las 7, sobre dist/ ---
+// Son el unico sitio del que Google saca enlaces en HTML crudo hacia las fichas
+// de moto: el <body> del SPA llega vacio. Si estas paginas dejaran de escribirse,
+// las 164 motos volverian a quedar sin un solo enlace rastreable.
+const CATS = ['scooters', 'city', 'urban-sport', 'enduro', 'adventure', 'rebels', 'motocarros'];
+const titulosCat = new Set();
+let motosEnlazadas = 0;
+
+for (const slug of CATS) {
+  const dir = 'motos-' + slug;
+  assert.ok(existsSync(join(DIST, dir, 'index.html')), 'falta dist/' + dir);
+  const html = leer(dir);
+
+  assert.doesNotMatch(html, /id="root"/, dir + ' trae el cascaron del SPA');
+  assert.equal(
+    (html.match(/<script/g) || []).length, 1,
+    dir + ' carga JavaScript: solo puede llevar el <script> del JSON-LD',
+  );
+
+  const t = titulo(html);
+  assert.notEqual(t, titulo(home), dir + ' repite el titulo del home');
+  assert.ok(!titulosCat.has(t), 'dos paginas de categoria comparten el titulo: ' + t);
+  titulosCat.add(t);
+  assert.ok(t.length <= 65, dir + ' tiene un titulo de ' + t.length + ' caracteres');
+
+  assert.match(
+    html, new RegExp('<link rel="canonical" href="https://ibizamotos\\.co/' + dir + '">'),
+    dir + ' no declara su propia canonical',
+  );
+
+  const kb = Buffer.byteLength(html, 'utf8') / 1024;
+  assert.ok(kb <= 45, dir + ' pesa ' + kb.toFixed(1) + ' KB y el presupuesto son 45 KB');
+
+  motosEnlazadas += (html.match(/href="\/moto\//g) || []).length;
+
+  assert.match(sitemap, new RegExp('<loc>https://ibizamotos\\.co/' + dir + '</loc>'),
+    dir + ' no esta en el sitemap');
+}
+
+// Entre las 7 tienen que quedar enlazadas TODAS las motos del catalogo, cada una
+// una sola vez: ese es el punto de haberlas hecho.
+assert.equal(
+  motosEnlazadas, datosMotos.length,
+  'las paginas de categoria enlazan ' + motosEnlazadas + ' motos y el catalogo tiene ' +
+  datosMotos.length + ': alguna categoria quedo fuera',
+);
+
 // Las 6 direcciones reales estan en el HTML crudo.
 const salidaSedes = join(mkdtempSync(join(tmpdir(), 'verify-sedes-')), 'sucursales.mjs');
 buildSync({
