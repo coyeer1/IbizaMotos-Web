@@ -570,4 +570,56 @@ for (const par of [
   );
 }
 
+// ===========================================================================
+// Las dos versiones de /privacidad cuentan lo MISMO sobre Meta
+// ===========================================================================
+// /privacidad sirve dos documentos: el html estatico a quien entra directo
+// (Google, un enlace pegado) y la pagina de React a quien llega haciendo clic
+// dentro del sitio. Si alguien actualiza una sola, dos visitantes leen dos
+// politicas distintas en la misma direccion. Y aqui no es un detalle de
+// estilo: es a quien se le comparten los datos personales.
+const HECHOS_PRIVACIDAD = [
+  [/No vendemos sus datos personales/, 'la frase de que no se venden los datos'],
+  [/Meta Platforms/, 'que se le comparte informacion a Meta'],
+  [/solo para medir nuestros anuncios/, 'que a Meta solo se le manda para medir anuncios'],
+  [/cifrados/, 'que lo que se le manda a Meta va cifrado'],
+  [/BORRAR/, 'como pedir que dejen de usarse los datos para publicidad'],
+];
+
+const LAS_DOS_PRIVACIDAD = [
+  'src/pages/PrivacyPage.tsx',
+  'public/privacidad.html',
+];
+
+// El JSX parte las frases en varias lineas para no pasarse del ancho de la
+// linea, y el html las indenta: hay que comparar con los espacios aplanados.
+const aplanar = (t) => t.replace(/\s+/g, ' ');
+
+for (const ruta of LAS_DOS_PRIVACIDAD) {
+  const texto = aplanar(readFileSync(ruta, 'utf8'));
+  for (const [patron, que] of HECHOS_PRIVACIDAD) {
+    assert.match(
+      texto, patron,
+      ruta + ': le falta ' + que + '. Las dos versiones de /privacidad tienen que ' +
+      'decir lo mismo: son la misma direccion para el visitante.',
+    );
+  }
+  // La frase vieja ya seria falsa: si se le manda algo a Meta, no se puede
+  // seguir diciendo que no se comparte nada con terceros.
+  assert.doesNotMatch(
+    texto, /No vendemos, cedemos ni compartimos/,
+    ruta + ': volvio la frase de que no se comparte nada con terceros. Es falsa ' +
+    'desde que el CRM le manda conversiones a Meta.',
+  );
+}
+
+// Y las dos tienen que mostrar la MISMA fecha de actualizacion.
+const fechasDe = (texto) => [
+  ...new Set((texto.match(/\d{1,2} de [a-zA-Záéíóúñ]+ de \d{4}/g) || [])),
+].sort();
+assert.deepEqual(
+  ...LAS_DOS_PRIVACIDAD.map((p) => fechasDe(readFileSync(p, 'utf8'))),
+  'las dos versiones de /privacidad muestran fechas de actualizacion distintas',
+);
+
 console.log('check-paginas-ciudad: OK');

@@ -4,7 +4,7 @@ import { ArrowLeft, Shield } from 'lucide-react';
 import Reveal from '@/components/Reveal';
 import { useSEO } from '@/hooks/useSEO';
 
-const LAST_UPDATE = '26 de mayo de 2026';
+const LAST_UPDATE = '29 de noviembre de 2026';
 const RESPONSIBLE  = 'Ibiza Motos S.A.S.';
 const NIT          = 'NIT 901.197.563-9';
 const ADDRESS      = 'Av. 30 de Agosto #48-60, Pereira, Risaralda, Colombia';
@@ -98,6 +98,7 @@ export default function PrivacyPage() {
               <li>Brindar asesoría comercial personalizada</li>
               <li>Enviar información sobre productos, promociones y novedades (solo si usted lo autoriza)</li>
               <li>Cumplir obligaciones legales y contractuales</li>
+              <li>Medir qué tan efectiva es nuestra publicidad en Facebook e Instagram</li>
             </ul>
           </section></Reveal>
 
@@ -107,8 +108,32 @@ export default function PrivacyPage() {
             <p>
               Los datos recolectados a través del formulario de citas son almacenados en{' '}
               <strong className="text-white">Supabase</strong>, una plataforma con cifrado en tránsito (TLS) y en reposo.
-              No vendemos, cedemos ni compartimos sus datos personales con terceros, salvo
-              que sea requerido por autoridad competente o para la prestación del servicio contratado.
+            </p>
+            <p className="mt-3">
+              <strong className="text-white">Con quién compartimos sus datos.</strong> No vendemos sus
+              datos personales. Solo los compartimos:
+            </p>
+            <ul className="list-disc list-inside space-y-1.5 pl-2 mt-3">
+              <li>cuando una autoridad competente lo exija;</li>
+              <li>
+                con quienes nos ayudan a prestar el servicio que usted pidió (por ejemplo, la
+                financiera que usted elija para su crédito y los proveedores tecnológicos donde se
+                guarda la información);
+              </li>
+              <li>
+                con <strong className="text-white">Meta Platforms</strong> (Facebook e Instagram),{' '}
+                <strong className="text-white">solo para medir nuestros anuncios</strong>. Le enviamos su
+                número de celular, nombre y ciudad <strong className="text-white">cifrados</strong>{' '}
+                (convertidos en un código que no se puede revertir, nunca en texto) junto con si usted
+                compró o pidió información. Meta usa ese código para reconocer si usted vio o tocó un
+                anuncio nuestro y nos devuelve solo totales (por ejemplo, «este anuncio trajo 5
+                compras»). Meta no recibe sus mensajes, sus documentos ni su cédula.
+              </li>
+            </ul>
+            <p className="mt-3">
+              Si no quiere que usemos sus datos para medir la publicidad, escríbanos por cualquiera de
+              nuestros canales o diga <strong className="text-white">BORRAR</strong> en el chat, y
+              dejamos de hacerlo.
             </p>
           </section></Reveal>
 
