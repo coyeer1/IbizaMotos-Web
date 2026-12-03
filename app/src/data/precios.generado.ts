@@ -1,7 +1,7 @@
 // GENERADO por scripts/actualizar-precios.mjs a partir de la lista oficial en Google Sheets.
 // No editar a mano: el proximo "ACTUALIZAR PRECIOS" lo sobrescribe.
 // id de la moto -> { "año modelo": precio }. La web muestra por defecto el año mas nuevo.
-export const PRECIOS_ACTUALIZADO = '2026-11-06';
+export const PRECIOS_ACTUALIZADO = '2026-12-03';
 
 export const PRECIOS: Record<string, Record<string, number>> = {
   "1": {
@@ -139,7 +139,8 @@ export const PRECIOS: Record<string, Record<string, number>> = {
     "2027": 13990000
   },
   "38": {
-    "2026": 77990000
+    "2026": 77990000,
+    "2027": 77990000
   },
   "39": {
     "2027": 11990000
@@ -167,7 +168,7 @@ export const PRECIOS: Record<string, Record<string, number>> = {
   },
   "46": {
     "2026": 6990000,
-    "2027": 6990000
+    "2027": 6490000
   },
   "47": {
     "2026": 5500000,
@@ -343,7 +344,7 @@ export const PRECIOS: Record<string, Record<string, number>> = {
   },
   "90": {
     "2026": 10190000,
-    "2027": 10290000
+    "2027": 12290000
   },
   "92": {
     "2026": 12290000,
@@ -366,7 +367,7 @@ export const PRECIOS: Record<string, Record<string, number>> = {
     "2027": 12990000
   },
   "97": {
-    "2026": 8490000,
+    "2026": 7990000,
     "2027": 7990000
   },
   "98": {
@@ -626,30 +627,30 @@ export const PRECIOS: Record<string, Record<string, number>> = {
 };
 
 // Bonos de marca del mes (columna BONO DE MARCA del Sheet, con su origen verificado).
-export const BONOS_MES = 'noviembre 2026';
+export const BONOS_MES = 'diciembre 2026';
 export const BONOS: Record<string, { monto: number; tipo: 'marca' | 'contado'; anio: number }> = {
   "1": {
-    "monto": 500000,
+    "monto": 700000,
     "tipo": "marca",
     "anio": 2027
   },
   "2": {
-    "monto": 400000,
+    "monto": 700000,
     "tipo": "marca",
     "anio": 2027
   },
   "3": {
-    "monto": 500000,
+    "monto": 700000,
     "tipo": "marca",
     "anio": 2027
   },
   "4": {
-    "monto": 500000,
+    "monto": 1000000,
     "tipo": "marca",
     "anio": 2027
   },
   "5": {
-    "monto": 400000,
+    "monto": 800000,
     "tipo": "marca",
     "anio": 2027
   },
@@ -659,37 +660,37 @@ export const BONOS: Record<string, { monto: number; tipo: 'marca' | 'contado'; a
     "anio": 2027
   },
   "7": {
-    "monto": 500000,
+    "monto": 700000,
     "tipo": "marca",
     "anio": 2027
   },
   "8": {
-    "monto": 1000000,
+    "monto": 700000,
     "tipo": "marca",
     "anio": 2027
   },
   "9": {
-    "monto": 1000000,
+    "monto": 700000,
     "tipo": "marca",
     "anio": 2027
   },
   "10": {
-    "monto": 1000000,
+    "monto": 700000,
     "tipo": "marca",
     "anio": 2027
   },
   "11": {
-    "monto": 500000,
+    "monto": 1000000,
     "tipo": "marca",
     "anio": 2027
   },
   "12": {
-    "monto": 400000,
+    "monto": 700000,
     "tipo": "marca",
     "anio": 2027
   },
   "17": {
-    "monto": 400000,
+    "monto": 700000,
     "tipo": "marca",
     "anio": 2027
   },
@@ -699,7 +700,17 @@ export const BONOS: Record<string, { monto: number; tipo: 'marca' | 'contado'; a
     "anio": 2027
   },
   "19": {
-    "monto": 800000,
+    "monto": 1000000,
+    "tipo": "marca",
+    "anio": 2027
+  },
+  "29": {
+    "monto": 200000,
+    "tipo": "marca",
+    "anio": 2027
+  },
+  "47": {
+    "monto": 501000,
     "tipo": "marca",
     "anio": 2027
   },
@@ -708,48 +719,58 @@ export const BONOS: Record<string, { monto: number; tipo: 'marca' | 'contado'; a
     "tipo": "marca",
     "anio": 2027
   },
+  "69": {
+    "monto": 300000,
+    "tipo": "marca",
+    "anio": 2027
+  },
+  "70": {
+    "monto": 600000,
+    "tipo": "marca",
+    "anio": 2027
+  },
   "80": {
     "monto": 500000,
     "tipo": "marca",
     "anio": 2027
   },
+  "81": {
+    "monto": 1100000,
+    "tipo": "marca",
+    "anio": 2027
+  },
   "82": {
-    "monto": 300000,
+    "monto": 1100000,
     "tipo": "marca",
     "anio": 2027
   },
   "83": {
-    "monto": 300000,
+    "monto": 1100000,
     "tipo": "marca",
     "anio": 2027
   },
   "84": {
-    "monto": 300000,
+    "monto": 1100000,
     "tipo": "marca",
     "anio": 2027
   },
-  "86": {
-    "monto": 300000,
+  "85": {
+    "monto": 600000,
     "tipo": "marca",
     "anio": 2027
   },
   "87": {
-    "monto": 400000,
+    "monto": 600000,
     "tipo": "marca",
     "anio": 2027
   },
   "88": {
-    "monto": 400000,
+    "monto": 600000,
     "tipo": "marca",
     "anio": 2027
   },
   "92": {
-    "monto": 500000,
-    "tipo": "marca",
-    "anio": 2027
-  },
-  "102": {
-    "monto": 200000,
+    "monto": 600000,
     "tipo": "marca",
     "anio": 2027
   },
@@ -764,22 +785,27 @@ export const BONOS: Record<string, { monto: number; tipo: 'marca' | 'contado'; a
     "anio": 2027
   },
   "110": {
-    "monto": 800000,
+    "monto": 1000000,
     "tipo": "marca",
     "anio": 2027
   },
   "111": {
-    "monto": 800000,
+    "monto": 1000000,
     "tipo": "marca",
     "anio": 2027
   },
   "113": {
-    "monto": 400000,
+    "monto": 700000,
+    "tipo": "marca",
+    "anio": 2027
+  },
+  "114": {
+    "monto": 600000,
     "tipo": "marca",
     "anio": 2027
   },
   "118": {
-    "monto": 500000,
+    "monto": 800000,
     "tipo": "marca",
     "anio": 2027
   },
@@ -859,17 +885,17 @@ export const BONOS: Record<string, { monto: number; tipo: 'marca' | 'contado'; a
     "anio": 2027
   },
   "145": {
-    "monto": 1500000,
+    "monto": 700000,
     "tipo": "marca",
     "anio": 2027
   },
   "146": {
-    "monto": 1500000,
+    "monto": 700000,
     "tipo": "marca",
     "anio": 2027
   },
   "147": {
-    "monto": 1500000,
+    "monto": 700000,
     "tipo": "marca",
     "anio": 2027
   },
@@ -879,17 +905,32 @@ export const BONOS: Record<string, { monto: number; tipo: 'marca' | 'contado'; a
     "anio": 2027
   },
   "155": {
-    "monto": 400000,
+    "monto": 700000,
     "tipo": "marca",
     "anio": 2027
   },
   "156": {
-    "monto": 400000,
+    "monto": 800000,
+    "tipo": "marca",
+    "anio": 2027
+  },
+  "159": {
+    "monto": 151000,
+    "tipo": "marca",
+    "anio": 2027
+  },
+  "163": {
+    "monto": 600000,
+    "tipo": "marca",
+    "anio": 2027
+  },
+  "165": {
+    "monto": 600000,
     "tipo": "marca",
     "anio": 2027
   },
   "166": {
-    "monto": 500000,
+    "monto": 700000,
     "tipo": "marca",
     "anio": 2027
   }
