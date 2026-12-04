@@ -1,7 +1,7 @@
 // GENERADO por scripts/actualizar-precios.mjs a partir de la lista oficial en Google Sheets.
 // No editar a mano: el proximo "ACTUALIZAR PRECIOS" lo sobrescribe.
 // id de la moto -> { "año modelo": precio }. La web muestra por defecto el año mas nuevo.
-export const PRECIOS_ACTUALIZADO = '2026-12-03';
+export const PRECIOS_ACTUALIZADO = '2026-12-04';
 
 export const PRECIOS: Record<string, Record<string, number>> = {
   "1": {
@@ -771,6 +771,11 @@ export const BONOS: Record<string, { monto: number; tipo: 'marca' | 'contado'; a
   },
   "92": {
     "monto": 600000,
+    "tipo": "marca",
+    "anio": 2027
+  },
+  "102": {
+    "monto": 200000,
     "tipo": "marca",
     "anio": 2027
   },
