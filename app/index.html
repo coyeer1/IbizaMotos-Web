@@ -52,7 +52,9 @@
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" /></noscript>
 
     <!-- Preload de la primera imagen del hero: el navegador la baja en paralelo
-         con el JS, sin esperar a que React monte el componente. -->
+         con el JS, sin esperar a que React monte el componente. El href de aqui es
+         solo para `npm run dev`: en el build, scripts/prerender-meta.mjs pone la foto
+         de la primera moto que elige src/data/heroSlides.ts (cambia con los bonos). -->
     <link rel="preload" as="image" href="/moto_images/dominar-400-volcano/dominar-400-volcano.webp" fetchpriority="high" />
     
     <!-- Structured Data (JSON-LD) for Google -->

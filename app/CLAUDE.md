@@ -11,7 +11,7 @@ npm run lint       # ESLint
 npm run preview    # Preview production build locally
 ```
 
-No hay framework de test, pero **el build SI prueba**: `npm run build` encadena cuatro
+No hay framework de test, pero **el build SI prueba**: `npm run build` encadena cinco
 scripts de `node:assert/strict` y falla si alguno no pasa.
 
 | Script | Qué prueba |
@@ -20,6 +20,21 @@ scripts de `node:assert/strict` y falla si alguno no pasa.
 | `scripts/check-paginas-ciudad.mjs` | Unitario de `scripts/paginas-ciudad/`: selección de sedes, deduplicación por dirección, nodos JSON-LD, la plantilla HTML y el contraste de sus colores |
 | `scripts/check-paginas-categoria.mjs` | Unitario de `scripts/paginas-categoria/`: que las 7 categorías cubran el catálogo entero sin solapes, que ninguna moto quede sin página, la plantilla y que el home las enlace con `<a href>` |
 | `scripts/verify-prerender.mjs` | Integración sobre `dist/`: que el título del HTML crudo sea el de `seoTexts`, el presupuesto de 40 KB de `/motos-neiva`, el sitemap y `llms.txt` |
+| `scripts/check-hero.mjs` | El encabezado de la portada: que la lista de `src/data/heroSlides.ts` apunte a motos y fotos que existen, que salgan 3 motos distintas ordenadas por bono, y que `dist/index.html` precargue la foto de la primera (y las demás páginas ninguna) |
+
+**El encabezado (hero) de la portada no tiene motos fijas.** `src/data/heroSlides.ts` guarda una
+lista curada (motos que normalmente hay en bodega, con foto de fondo transparente y su titular),
+y en cada build salen las 3 con el bono de marca más alto del mes, sin repetir marca. Como
+ACTUALIZAR PRECIOS compila, el hero cambia solo cada mes con los bonos. La foto que se precarga
+la pone `scripts/prerender-meta.mjs` (la de `index.html` es solo para `npm run dev`). Para meter
+o sacar una moto, editar la lista; los datos técnicos deben salir de su ficha en `motorcycles.ts`
+(`check-hero.mjs` compara cc, HP y velocidades con la ficha y rompe el build si no cuadran).
+ACTUALIZAR PRECIOS imprime las 3 motos que saldrán, para revisar en el CRM que haya unidades.
+
+**Los bonos vencen solos.** `src/lib/bonos.ts` lee `BONOS_MES` ("diciembre 2026") y, pasado el
+último día de ese mes, el hero, "Ofertas del mes" y la ficha de cada moto dejan de mostrarlos
+(Ley 1480, art. 33: una promoción sin fecha obliga hasta que se revoque). El texto "hasta el 31
+de diciembre" del hero sale de ahí mismo.
 
 Para correr uno solo: `node scripts/<nombre>.mjs` (los dos `check` no necesitan `dist`;
 `verify-prerender` sí, así que antes hay que construir).

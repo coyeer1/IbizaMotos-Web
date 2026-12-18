@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useMotorcycles } from '@/hooks/useMotorcycles';
 import { getQuoteWhatsApp } from '@/lib/config';
 import { BONOS_MES } from '@/data/precios.generado';
+import { bonosVigentes } from '@/lib/bonos';
 import Reveal from '@/components/Reveal';
 import type { Motorcycle } from '@/types';
 
@@ -41,7 +42,8 @@ export default function PromosBanner() {
   const ofertas = useMemo(() => elegir(motorcycles), [motorcycles]);
   const total = useMemo(() => motorcycles.filter((m) => m.bono && m.bono.anio === m.year).length, [motorcycles]);
 
-  if (!ofertas.length) return null;
+  // Pasado el mes de la lista no se anuncian bonos viejos (ver lib/bonos.ts).
+  if (!ofertas.length || !bonosVigentes()) return null;
 
   return (
     <section className="py-16 sm:py-20 bg-white font-body text-black">

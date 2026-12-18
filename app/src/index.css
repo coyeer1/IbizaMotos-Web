@@ -58,6 +58,12 @@
 .hero-img-out { animation: heroImgOut 0.25s ease-in both; }
 .hero-text-out { animation: heroTextOut 0.2s ease-in both; }
 
+/* Portatiles bajos (1366x768, 1280x720): sin la frase descriptiva el encabezado cabe
+   en una pantalla y no cambia de alto al rotar las motos. */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .hero-tagline { display: none !important; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-img-in, .hero-img-out, .hero-text-out { animation: none; }
 }

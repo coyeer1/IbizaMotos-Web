@@ -1,8 +1,11 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getBrandSalesWhatsApp } from '@/lib/config';
+import { getBrandQuoteWhatsApp } from '@/lib/config';
 import { motorcycles } from '@/data/motorcycles';
 import { SUCURSALES_ABIERTAS } from '@/data/sucursales';
+import { BONOS_MES } from '@/data/precios.generado';
+import { bonosVigentes, bonosHasta } from '@/lib/bonos';
+import { elegirSlidesHero, type HeroPick } from '@/data/heroSlides';
 import { cuotaEstimada, CUOTA_NOTA } from '@/lib/cuota';
 
 // ─── Tokens del hero (no afectan al resto del sitio) ───────────────────────
@@ -16,41 +19,17 @@ const T = {
   body: "'DM Sans', sans-serif",
 };
 
-interface HeroSlide {
-  brand: string;
-  model: string;        // debe coincidir con el catálogo para tomar el precio real
-  headline: string[];   // 3 líneas
-  tagline: string;
-  specs: string[];      // máx 3
-  image: string;        // WebP optimizado, fondo transparente
-}
-
-const SLIDES: HeroSlide[] = [
-  {
-    brand: 'Bajaj',
-    model: 'Dominar 400 Volcano',
-    headline: ['NACIDA', 'PARA LA', 'RUTA'],
-    tagline: 'Touring de verdad: motor DOHC de 373cc, frenos Bybre y autonomía para comerte la carretera.',
-    specs: ['373 cc', '40 HP', '6 vel · ABS'],
-    image: '/moto_images/dominar-400-volcano/dominar-400-volcano.webp',
-  },
-  {
-    brand: 'Honda',
-    model: 'CB 300F',
-    headline: ['PRESTIGIO', 'EN CADA', 'CURVA'],
-    tagline: 'Naked deportiva de 286cc con la confiabilidad Honda. Hecha para la ciudad y la ruta.',
-    specs: ['286 cc', '26.6 HP', '6 vel'],
-    image: '/moto_images/cb-300f/Nueva-CB-300F-rojo.webp',
-  },
-  {
-    brand: 'Suzuki',
-    model: 'Gixxer SF 250',
-    headline: ['SPORT', 'DE PURA', 'RAZA'],
-    tagline: 'Carenado completo, motor 250cc refrigerado por aceite y ABS. Adrenalina con sello Suzuki.',
-    specs: ['249 cc', '26.5 HP', '6 vel'],
-    image: '/moto_images/gixxer-sf-250/GIXXER-SF-250-BLANCA-AZUL.webp',
-  },
-];
+/*
+ * Las motos del encabezado ya no van escritas aqui: salen de src/data/heroSlides.ts,
+ * que cada mes escoge las de mayor bono de marca de una lista curada. Se calculan
+ * una sola vez: el catalogo y los bonos son estaticos (vienen del build).
+ */
+const SLIDES = elegirSlidesHero(motorcycles);
+const HASTA = bonosHasta();
+const pesos = (v: number) => '$' + new Intl.NumberFormat('es-CO').format(v);
+/** En los botones de abajo va la marca; si dos motos son de la misma marca, el modelo. */
+const etiqueta = (p: HeroPick) =>
+  SLIDES.filter((x) => x.moto.brand === p.moto.brand).length > 1 ? p.moto.model : p.moto.brand;
 
 const fmtCOP = (n: number) =>
   new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(n);
@@ -60,13 +39,20 @@ export default function Hero() {
   const [idx, setIdx] = useState(0);
   const [phase, setPhase] = useState<'in' | 'out'>('in');
   const [isPaused, setIsPaused] = useState(false);
+  // Si el visitante toca o hace clic en el encabezado, deja de rotar: en celular no
+  // hay "pasar el mouse", y la moto cambiaba mientras leia.
+  const [interactuo, setInteractuo] = useState(false);
   const swapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const slide = SLIDES[idx];
-  const moto = motorcycles.find((m) => m.model === slide.model);
-  const price = moto ? fmtCOP(moto.price) : '';
+  const { slide, moto } = SLIDES[idx];
+  // Pasado el mes de la lista, los bonos se esconden solos (ver lib/bonos.ts).
+  const vigentes = bonosVigentes();
+  const bono = vigentes ? SLIDES[idx].bono : null;
+  const algunaConBono = vigentes && SLIDES.some((p) => p.bono);
+  const price = moto.price > 0 ? fmtCOP(moto.price) : '';
   // Lo que compra la gente es la cuota, no el precio de contado.
-  const cuota = moto && moto.price > 0 ? fmtCOP(cuotaEstimada(moto.price)) : '';
+  const cuota = moto.price > 0 ? fmtCOP(cuotaEstimada(moto.price)) : '';
+  const tipoBono = bono?.tipo === 'contado' ? 'de contado' : 'de marca';
 
   // Cambio de slide: sale el actual (out), luego entra el nuevo (in)
   const goTo = useCallback((next: number) => {
@@ -78,12 +64,12 @@ export default function Hero() {
     }, 250);
   }, []);
 
-  // Auto-advance cada 6s (pausa al pasar el mouse por la moto)
+  // Auto-advance cada 6s (pausa al pasar el mouse por la moto; se detiene si el visitante interactua)
   useEffect(() => {
-    if (isPaused) return;
+    if (isPaused || interactuo) return;
     const t = setTimeout(() => goTo((idx + 1) % SLIDES.length), 6000);
     return () => clearTimeout(t);
-  }, [idx, isPaused, goTo]);
+  }, [idx, isPaused, interactuo, goTo]);
 
   useEffect(() => () => { if (swapTimer.current) clearTimeout(swapTimer.current); }, []);
 
@@ -96,17 +82,21 @@ export default function Hero() {
       id="inicio"
       className="relative w-full overflow-hidden bg-white"
       style={{ fontFamily: T.body, minHeight: '100svh', color: T.text }}
+      onPointerDown={() => setInteractuo(true)}
     >
       <div className="relative h-full min-h-[100svh] grid grid-cols-1 lg:grid-cols-2">
 
-        {/* ── COLUMNA IZQUIERDA — contenido ── */}
-        <div className="order-2 lg:order-1 flex flex-col justify-center px-6 sm:px-10 lg:pl-20 lg:pr-10 pb-10 lg:pb-0 pt-2 lg:pt-0">
+        {/* ── COLUMNA IZQUIERDA — contenido ──
+            En escritorio lleva aire arriba (el menu es fijo y se le montaba encima a
+            la marca) y abajo (la franja de confianza es absoluta y tapaba la letra
+            pequeña en pantallas de 768 px de alto). Si no cabe, la seccion crece. */}
+        <div className="order-2 lg:order-1 flex flex-col justify-center px-6 sm:px-10 lg:pl-20 lg:pr-10 pb-10 lg:pb-16 pt-2 lg:pt-[76px]">
           {/* keyed por idx → re-ejecuta el stagger en cada cambio */}
           <div key={idx} className={phase === 'out' ? 'hero-text-out' : ''} style={{ maxWidth: 520 }}>
 
-            {/* Brand chip */}
+            {/* Brand chip (solo escritorio: en celular repite la pestaña que queda justo encima) */}
             <span
-              className="inline-block uppercase"
+              className="hidden lg:inline-block uppercase"
               style={{
                 ...anim(0),
                 fontSize: 11,
@@ -117,12 +107,12 @@ export default function Hero() {
                 color: '#888',
               }}
             >
-              {slide.brand}
+              {moto.brand}
             </span>
 
             {/* Nombre del modelo */}
-            <p style={{ ...anim(80), fontSize: 14, color: '#aaa', fontWeight: 400, marginTop: 14 }}>
-              {slide.model}
+            <p className="lg:mt-3.5" style={{ ...anim(80), fontSize: 18, color: '#222', fontWeight: 600 }}>
+              {moto.model}
             </p>
 
             {/* Headline 3 líneas */}
@@ -134,7 +124,7 @@ export default function Hero() {
                   style={{
                     ...anim(140 + i * 60, 0.5),
                     fontFamily: T.display,
-                    fontSize: 'clamp(44px, 8vw, 90px)',
+                    fontSize: 'clamp(40px, min(8vw, 9.5svh), 90px)', // en portatiles bajos tambien manda la altura
                     lineHeight: 0.92,
                     letterSpacing: '-1px',
                     color: T.text,
@@ -145,9 +135,9 @@ export default function Hero() {
               ))}
             </h1>
 
-            {/* Tagline (oculta en celular: empujaba la cuota y el boton fuera de la primera pantalla) */}
+            {/* Tagline (oculta en celular y en portatiles bajos: empujaba la cuota y el boton fuera de la primera pantalla) */}
             <p
-              className="hidden sm:block"
+              className="hidden sm:block hero-tagline"
               style={{
                 ...anim(330),
                 fontSize: 15,
@@ -161,8 +151,8 @@ export default function Hero() {
               {slide.tagline}
             </p>
 
-            {/* Specs pills */}
-            <div className="flex flex-wrap" style={{ ...anim(390), gap: 8, marginTop: 18 }}>
+            {/* Specs pills (en celular no: estan en la ficha, y empujaban el boton de WhatsApp fuera de la pantalla) */}
+            <div className="hidden sm:flex flex-wrap" style={{ ...anim(390), gap: 8, marginTop: 18 }}>
               {slide.specs.map((s) => (
                 <span
                   key={s}
@@ -180,15 +170,33 @@ export default function Hero() {
               ))}
             </div>
 
+            {/* Bono del mes (lista oficial). Si esta moto no tiene pero otra diapositiva
+                si, se guarda el espacio: asi el encabezado no cambia de alto al rotar. */}
+            {(bono || algunaConBono) && (
+              <p style={{ ...anim(420), marginTop: 20, visibility: bono ? 'visible' : 'hidden' }} aria-hidden={!bono}>
+                <span
+                  className="inline-block"
+                  style={{ background: T.red, color: '#fff', borderRadius: 999, padding: '5px 14px', fontSize: 13, fontWeight: 700 }}
+                >
+                  Bono {tipoBono} {pesos(bono?.monto ?? 0)}
+                </span>
+                {/* En celular no cabe al lado de la pildora; el modelo y la fecha van igual en la letra pequeña. */}
+                <span className="hidden sm:inline" style={{ fontSize: 13, color: '#666', marginLeft: 10 }}>
+                  {bono?.tipo === 'contado' ? 'solo de contado' : `modelo ${bono?.anio ?? moto.year}`}{HASTA ? ` · hasta el ${HASTA}` : ''}
+                </span>
+              </p>
+            )}
+
             {/* Precio */}
-            <div style={{ ...anim(440), marginTop: 28 }}>
+            <div style={{ ...anim(440), marginTop: algunaConBono ? 16 : 28 }}>
               {cuota ? (
                 <>
-                  <p style={{ fontSize: 10, letterSpacing: '0.25em', color: '#999' }}>ESTRÉNALA DESDE</p>
+                  <p style={{ fontSize: 11, letterSpacing: '0.25em', color: '#767676' }}>ESTRÉNALA DESDE</p>
                   <p style={{ fontSize: 34, fontWeight: 700, color: T.text, lineHeight: 1.05 }}>
                     {cuota}<span style={{ fontSize: 16, fontWeight: 600, color: T.red }}> al mes*</span>
                   </p>
-                  <p style={{ fontSize: 13, color: '#777', marginTop: 4 }}>o {price} de contado</p>
+                  {/* Que nadie crea que el bono ya esta restado: el precio es el de lista. */}
+                  <p style={{ fontSize: 13, color: '#666', marginTop: 4 }}>o {price} de contado{bono ? ', precio de lista sin el bono' : ''}</p>
                 </>
               ) : (
                 <p style={{ fontSize: 34, fontWeight: 700, color: T.text, lineHeight: 1.05 }}>{price}</p>
@@ -196,9 +204,12 @@ export default function Hero() {
             </div>
 
             {/* CTAs */}
-            <div className="flex flex-wrap" style={{ ...anim(490), gap: 12, marginTop: 28 }}>
+            <div className="flex flex-wrap" style={{ ...anim(490), gap: 12, marginTop: 22 }}>
               <a
-                href={getBrandSalesWhatsApp(slide.brand)}
+                href={getBrandQuoteWhatsApp(moto.brand,
+                  `Hola, vi en la web la ${moto.brand} ${moto.model} modelo ${moto.year}`
+                  + (bono ? ` con bono ${tipoBono} de ${pesos(bono.monto)}${BONOS_MES ? ` (lista de ${BONOS_MES})` : ''}` : '')
+                  + '. ¿La tienen disponible y en qué sede?')}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-block transition-transform duration-200 hover:scale-[1.02] active:scale-95"
@@ -229,20 +240,25 @@ export default function Hero() {
                 Simular mi cuota →
               </button>
             </div>
-            {cuota && <p style={{ ...anim(540), fontSize: 11, color: '#aaa', marginTop: 16, maxWidth: 420, lineHeight: 1.5 }}>*{CUOTA_NOTA}</p>}
+            {(cuota || bono) && (
+              <p style={{ ...anim(540), fontSize: 12, color: '#6b6b6b', marginTop: 12, maxWidth: 520, lineHeight: 1.45 }}>
+                {bono && <>Bono {tipoBono} de la lista oficial{BONOS_MES ? ` de ${BONOS_MES}` : ''}, modelo {bono.anio}{HASTA ? `, hasta el ${HASTA}` : ''} o hasta agotar unidades{bono.tipo === 'contado' ? '; no aplica financiando' : ''}. Precios sin matrícula ni SOAT. Imagen de referencia. </>}
+                {cuota && <>*{CUOTA_NOTA}</>}
+              </p>
+            )}
           </div>
         </div>
 
         {/* ── COLUMNA DERECHA — moto ── */}
         <div
-          className="order-1 lg:order-2 relative flex flex-col items-center justify-center pt-20 lg:pt-0 px-4"
+          className="order-1 lg:order-2 relative flex flex-col items-center justify-center pt-[72px] lg:pt-0 px-4"
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
         >
           <img
             key={idx}
             src={slide.image}
-            alt={`${slide.brand} ${slide.model}`}
+            alt={`${moto.brand} ${moto.model}`}
             width={580}
             height={435}
             fetchPriority="high"
@@ -253,7 +269,10 @@ export default function Hero() {
               height: 'auto',
               aspectRatio: '580 / 435',
               maxWidth: 580,
-              maxHeight: 'min(52svh, 62vw)', // en celular la moto no se come la primera pantalla
+              // svh = alto con las barras del navegador visibles. En celular el ancho manda
+              // (44vw ~ 170 px en un telefono de 390) para que el boton de WhatsApp entre
+              // en la primera pantalla aun con las barras del navegador (390x664).
+              maxHeight: 'min(58svh, 44vw)',
               objectFit: 'contain',
               objectPosition: 'center',
               display: 'block',
@@ -263,22 +282,22 @@ export default function Hero() {
 
           {/* Selector de modelos */}
           <div className="flex justify-center" style={{ marginTop: 16, gap: 28, animation: 'fadeIn 0.4s both', animationDelay: '600ms' }}>
-            {SLIDES.map((s, i) => (
+            {SLIDES.map((p, i) => (
               <button
-                key={s.model}
+                key={p.moto.id}
                 onClick={() => i !== idx && goTo(i)}
                 style={{
                   fontFamily: T.body,
                   fontSize: 13,
                   cursor: 'pointer',
                   paddingBottom: 4,
-                  color: i === idx ? '#000' : '#bbb',
+                  color: i === idx ? '#000' : '#767676',
                   fontWeight: i === idx ? 600 : 400,
                   borderBottom: i === idx ? '2px solid #000' : '2px solid transparent',
                   transition: 'color 0.2s',
                 }}
               >
-                {s.brand}
+                {etiqueta(p)}
               </button>
             ))}
           </div>

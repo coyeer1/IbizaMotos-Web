@@ -88,6 +88,12 @@ export const BRAND_CONTACTS: Record<string, { sales: string; parts: string }> = 
   Bajaj:       { sales: '573014323989', parts: '573014323989' }, // John Ferney Gomez - Neiva
 };
 
+/** WhatsApp del asesor de la marca con un mensaje ya escrito (encabezado de la portada). */
+export function getBrandQuoteWhatsApp(brandName: string, mensaje: string): string {
+  const number = BRAND_CONTACTS[brandName]?.sales ?? BUSINESS.whatsappNumber;
+  return `https://wa.me/${number}?text=${encodeURIComponent(mensaje)}`;
+}
+
 export function getBrandBuyWhatsApp(brandName: string, model: string, color?: string): string {
   const number = BRAND_CONTACTS[brandName]?.sales ?? BUSINESS.whatsappNumber;
   const colorText = color ? ` color ${color}` : '';

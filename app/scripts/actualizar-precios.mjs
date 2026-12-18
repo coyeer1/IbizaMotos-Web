@@ -187,6 +187,22 @@ const faltan = [...new Set(filas.filter((f) => marcasWeb.has(norm(f.marca)) && !
 if (faltan.length) console.log(`\nModelos del Sheet que la web todavia no tiene (${faltan.length}; se agregan a mano, con fotos):\n  ${faltan.join('\n  ')}`);
 
 console.log(`\nBonos que se publican (${mesLista || 'mes sin identificar'}): ${Object.keys(bonos).length} motos${cambianBonos ? ' (cambiaron)' : ''}.`);
+
+// El encabezado de la portada escoge solo sus 3 motos por el bono (src/data/heroSlides.ts),
+// pero no sabe que hay en bodega: se muestra aqui para revisarlo en el CRM antes de publicar.
+{
+  const { elegirSlidesHero } = await cargarTS('src/data/heroSlides.ts');
+  const conLoNuevo = motorcycles.map(({ bono, ...m }) => {
+    const n = masNuevo(nuevos[m.id]);
+    return { ...m, ...(n && { year: n.anio, price: n.precio }), ...(bonos[m.id] && { bono: bonos[m.id] }) };
+  });
+  const hero = elegirSlidesHero(conLoNuevo);
+  console.log('\nENCABEZADO DE LA PORTADA (sale solo por el bono):');
+  for (const { moto, bono } of hero) {
+    console.log(`  ${(moto.brand + ' ' + moto.model).padEnd(34)} modelo ${moto.year}   ${bono ? `bono ${pesos(bono.monto)}` : 'sin bono'}`);
+  }
+  console.log('  Revisa en el CRM que haya unidades de estas tres. Si alguna no hay, cambia su orden o sacala en src/data/heroSlides.ts.');
+}
 if ((!cambios.length && !cambianBonos) || SOLO_VER) process.exit(0);
 
 // ─── 5. Confirmar ──────────────────────────────────────────────────────────────

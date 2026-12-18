@@ -13,6 +13,7 @@ import { CompareButton } from '@/components/MotoComparator';
 import YouTubeBackground from '@/components/YouTubeBackground';
 import { cuotaEstimada, CUOTA_NOTA } from '@/lib/cuota';
 import { BONOS_MES } from '@/data/precios.generado';
+import { bonosVigentes } from '@/lib/bonos';
 import { getBrandTheme } from '@/lib/brandThemes';
 import { useSEO } from '@/hooks/useSEO';
 import { motoTitle, motoDescription, motoPath, DEFAULT_TITLE } from '@/lib/seoTexts';
@@ -319,7 +320,7 @@ export default function MotorcyclePage() {
                                     o desde <strong className="text-ibiza-brand">{formatPrice(cuotaEstimada(price))}</strong> al mes*
                                 </p>
                             )}
-                            {motorcycle.bono && year === motorcycle.bono.anio && (
+                            {motorcycle.bono && year === motorcycle.bono.anio && bonosVigentes() && (
                                 <p className="mt-3 inline-flex flex-wrap items-center gap-x-2 rounded-full bg-ibiza-brand/10 text-ibiza-brand text-xs font-bold px-3 py-1.5">
                                     {motorcycle.bono.tipo === 'contado' ? 'Bono de contado' : 'Bono de marca'} {formatPrice(motorcycle.bono.monto)}
                                     <span className="font-medium text-ibiza-brand/80">

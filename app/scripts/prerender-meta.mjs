@@ -154,7 +154,24 @@ const FIJAS = ['/sucursales', '/financiamiento', '/citas', '/opinion', '/termino
 // sitemap para que Google y Meta las indexen.
 const RUTAS_SOLO_SITEMAP = ['/privacidad', '/eliminacion-datos'];
 
-const base = readFileSync(join(DIST, 'index.html'), 'utf8');
+// --- Encabezado de la portada ---
+// Las motos del hero cambian cada mes con los bonos (src/data/heroSlides.ts), asi
+// que la foto que se precarga no puede ir escrita en index.html: se pone aqui la de
+// la primera moto que sale. Y solo en la portada: las demas paginas no muestran el
+// hero, y precargar esa foto le quitaba ancho de banda a su propia imagen.
+const { elegirSlidesHero } = await cargarTS('src/data/heroSlides.ts', 'heroSlides');
+const LINK_PRELOAD_HERO = /<link rel="preload" as="image" href="[^"]*"[^>]*>/;
+const COMENTARIO_PRELOAD_HERO = /[ \t]*<!-- Preload de la primera imagen del hero[\s\S]*?-->\r?\n/;
+const portada = readFileSync(join(DIST, 'index.html'), 'utf8');
+if (!LINK_PRELOAD_HERO.test(portada)) {
+  console.error('prerender: dist/index.html ya no trae el <link rel="preload"> del hero; revisa index.html');
+  process.exit(1);
+}
+const fotoHero = elegirSlidesHero(datos.motorcycles)[0].slide.image;
+writeFileSync(join(DIST, 'index.html'),
+  portada.replace(LINK_PRELOAD_HERO, `<link rel="preload" as="image" href="${escaparAttr(fotoHero)}" fetchpriority="high" />`), 'utf8');
+
+const base = portada.replace(COMENTARIO_PRELOAD_HERO, '').replace(new RegExp(`[ \\t]*${LINK_PRELOAD_HERO.source}\\r?\\n?`), '');
 const sinRaster = [];
 let total = 0;
 const rutasSitemap = [];
